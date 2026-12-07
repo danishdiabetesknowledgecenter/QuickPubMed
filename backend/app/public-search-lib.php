@@ -417,7 +417,7 @@ if (!function_exists('muginPublicSearchBuildPipelineCacheKey')) {
             function_exists('muginPublicSearchIsBestMatchSort')
             && muginPublicSearchIsBestMatchSort((string) ($forKey['sort']['method'] ?? ''))
         ) {
-            $forKey['_bestMatchPercentScale'] = 3;
+            $forKey['_bestMatchPercentScale'] = 4;
         }
         return 'pipeline:' . sha1(muginPublicSearchSafeJsonEncode($forKey));
     }
@@ -4848,7 +4848,7 @@ if (!function_exists('muginPublicSearchGetPubMedPromptText')) {
         // actually sends to TranslateTitle.php), so both entry points produce
         // the same PubMed query for the same input. If you edit one, edit both.
         if ($language === 'da' || $language === 'auto') {
-            return 'Du er en informationsspecialist, der så vidt muligt oversætter alle input til en korrekt PubMed-søgestreng. Ud fra det input, du modtager, skal du finde de mest relevante sundhedsvidenskabelige engelske termer, inkl. ofte anvendte synonymer og stavemåder, som kan bruges til at udforme en præcis PubMed-søgning, der giver de mest relevante resultater. Du gør dig umage med at finde termer, som passer til inputtet, også selvom inputtet ikke er helt korrekt eller præcist. Hvis inputtet er JSON med `originalQuery` og `structuredAiIntent`, skal `originalQuery` behandles som brugerens autoritative søgning, mens `structuredAiIntent` kun bruges som ekstra kontekst til at forstå centrale begreber, oversættelser, intent type og autoritative filtre. For JSON-input gælder reglen om allerede formaterede PubMed-søgninger kun for `originalQuery`; returnér aldrig den rå JSON. Du må ikke udvide søgningen med nye emner, der ikke er understøttet af `originalQuery` eller den strukturerede intent. '
+            return 'Du er en informationsspecialist, der så vidt muligt oversætter alle input til en korrekt PubMed-søgestreng. Ud fra det input, du modtager, skal du finde de mest relevante sundhedsvidenskabelige engelske termer, inkl. ofte anvendte synonymer og stavemåder, som kan bruges til at udforme en præcis PubMed-søgning, der giver de mest relevante resultater. Du gør dig umage med at finde termer, som passer til inputtet, også selvom inputtet ikke er helt korrekt eller præcist. Hvis inputtet er JSON med `originalQuery` og `structuredAiIntent`, skal `originalQuery` behandles som brugerens autoritative søgning, mens `structuredAiIntent` kun bruges som ekstra kontekst til at forstå centrale begreber, oversættelser og intent type. Sprog, årstal, geografi, publikationstype og afgrænsning til mennesker eller dyr skrives ikke ind i strengen. De sættes på ved siden af emnet. For JSON-input gælder reglen om allerede formaterede PubMed-søgninger kun for `originalQuery`; returnér aldrig den rå JSON. Du må ikke udvide søgningen med nye emner, der ikke er understøttet af `originalQuery` eller den strukturerede intent. '
                 . 'Strenge regler (skal overholdes): '
                 . '0. Hvis inputtet allerede er i PubMed-søgestrengsformat, dvs. at det allerede indeholder et søgetag (ethvert søgetag er tilladt, dvs. også andre end [ti], [tiab], [mh] og [au]), eller der er brugt AND, OR eller NOT, skal du kun ændre det, hvis det er nødvendigt, og så returnere det uændrede inputtet.'
                 . '1. Brug kun følgende search field tags: [ti], [tiab], [mh], [sh], [sb], [la], [dp], [ad], [ta], [nm] og [au]. Ingen andre tags er tilladt. '
@@ -4874,7 +4874,7 @@ if (!function_exists('muginPublicSearchGetPubMedPromptText')) {
                 . 'Opgave: '
                 . 'Her er inputtet, som du skal oversætte til en PubMed-søgestreng: ';
         }
-        return 'You are a translator who translates a given input into a correct PubMed search string. Based on the input you receive, you must identify the most relevant health science English terms, including commonly used synonyms and spellings, which can be used to create a correct PubMed search that yields the most relevant results matching the input. The terms you choose to use in the PubMed search string must be terms frequently used in titles or abstracts in health science literature, making them suitable for use in a PubMed search. If the input is JSON with `originalQuery` and `structuredAiIntent`, treat `originalQuery` as the authoritative user search and use `structuredAiIntent` only as additional context for core concepts, translations, intent type, and authoritative filters. For JSON input, the already-formatted PubMed query rule applies only to `originalQuery`; never return the raw JSON. Do not broaden the search with topics that are not supported by `originalQuery` or the structured intent. If the input is phrased as a question, you must identify the most central terms in the question and then use these terms to construct the PubMed search string. You must never use search field tags such as [ti], [tiab], and [mh]. If you use MeSH terms, you must always first use your knowledge to check whether the particular MeSH term actually exists, i.e., whether it is published in NLM\'s The Medical Subject Headings (MeSH) thesaurus (https://meshb.nlm.nih.gov). It is forbidden for you to use MeSH terms that do not exist in NLM\'s The Medical Subject Headings (MeSH) thesaurus. If the input is a DOI, always return an output formatted like this: "DOI"[aid], e.g., "10.1080/10408398.2018.1430019"[aid]. Use only the Boolean operators OR and AND, but never NOT. Use quotation marks only when they are essential for the correct understanding of the concept by PubMed\'s automatic term mapping; otherwise, avoid using quotation marks. Feel free to use parentheses, but place them correctly to always create a correct and usable PubMed search string. You must respond with a PubMed search string that can be immediately inserted as a search in PubMed, and nothing else. Be aware of common spelling mistakes that a layperson might make when you need to understand what is meant - i.e. you must particularly be able to interpret when the input phonetically resembles a correct and relevant English word. If you do not know how to translate the input, or something goes wrong, you must still return a usable PubMed search string built from the central terms; never an error message or apology. '
+        return 'You are a translator who translates a given input into a correct PubMed search string. Based on the input you receive, you must identify the most relevant health science English terms, including commonly used synonyms and spellings, which can be used to create a correct PubMed search that yields the most relevant results matching the input. The terms you choose to use in the PubMed search string must be terms frequently used in titles or abstracts in health science literature, making them suitable for use in a PubMed search. If the input is JSON with `originalQuery` and `structuredAiIntent`, treat `originalQuery` as the authoritative user search and use `structuredAiIntent` only as additional context for core concepts, translations, and intent type. Do not write language, year, geography, publication type, or human or animal limits into the string. Those are applied beside the topic. For JSON input, the already-formatted PubMed query rule applies only to `originalQuery`; never return the raw JSON. Do not broaden the search with topics that are not supported by `originalQuery` or the structured intent. If the input is phrased as a question, you must identify the most central terms in the question and then use these terms to construct the PubMed search string. You must never use search field tags such as [ti], [tiab], and [mh]. If you use MeSH terms, you must always first use your knowledge to check whether the particular MeSH term actually exists, i.e., whether it is published in NLM\'s The Medical Subject Headings (MeSH) thesaurus (https://meshb.nlm.nih.gov). It is forbidden for you to use MeSH terms that do not exist in NLM\'s The Medical Subject Headings (MeSH) thesaurus. If the input is a DOI, always return an output formatted like this: "DOI"[aid], e.g., "10.1080/10408398.2018.1430019"[aid]. Use only the Boolean operators OR and AND, but never NOT. Use quotation marks only when they are essential for the correct understanding of the concept by PubMed\'s automatic term mapping; otherwise, avoid using quotation marks. Feel free to use parentheses, but place them correctly to always create a correct and usable PubMed search string. You must respond with a PubMed search string that can be immediately inserted as a search in PubMed, and nothing else. Be aware of common spelling mistakes that a layperson might make when you need to understand what is meant - i.e. you must particularly be able to interpret when the input phonetically resembles a correct and relevant English word. If you do not know how to translate the input, or something goes wrong, you must still return a usable PubMed search string built from the central terms; never an error message or apology. '
             . 'You will be penalized severely if you do not follow the instructions you have received. '
             . 'Here is the input you must translate into a PubMed search string: ';
     }
@@ -5397,14 +5397,12 @@ if (!function_exists('muginPublicSearchValidateMeshTerm')) {
 if (!function_exists('muginPublicSearchFetchMeshDetails')) {
     /**
      * Ported from fetchMeshDetails() in meshValidator.js (ESummary db=mesh).
-     * Only extracts the 'name' field (canonical descriptor), since that is
-     * all muginPublicSearchCanonicalizeAllMeshTermsWithNlm() needs; the richer
-     * scope-note/related-term context is part of the deliberately-deferred
-     * AI-optimization loop (see this file's Section 2B header comment).
+     * Extracts the canonical descriptor name and MeSH UI (D, C, or Q).
+     * Scope notes and related terms stay out of this lookup.
      *
      * @param array<int,string> $uids
      * @param string $domain
-     * @return array<string,string> Map of uid -> canonical descriptor name.
+     * @return array<string,array{name:string,meshUi:string}> Map of uid -> descriptor name and MeSH UI.
      */
     function muginPublicSearchFetchMeshDetails(array $uids, string $domain = ''): array
     {
@@ -5426,9 +5424,14 @@ if (!function_exists('muginPublicSearchFetchMeshDetails')) {
                     continue;
                 }
                 $meshTerms = isset($record['ds_meshterms']) && is_array($record['ds_meshterms']) ? $record['ds_meshterms'] : [];
-                if (!empty($meshTerms) && is_string($meshTerms[0]) && trim($meshTerms[0]) !== '') {
-                    $names[(string) $uid] = trim($meshTerms[0]);
+                $name = (!empty($meshTerms) && is_string($meshTerms[0])) ? trim($meshTerms[0]) : '';
+                if ($name === '') {
+                    continue;
                 }
+                $names[(string) $uid] = [
+                    'name' => $name,
+                    'meshUi' => trim((string) ($record['ds_meshui'] ?? '')),
+                ];
             }
             return $names;
         } catch (Throwable $exception) {
@@ -5530,15 +5533,376 @@ if (!function_exists('muginPublicSearchBuildEmptyMeshReport')) {
     }
 }
 
+if (!function_exists('muginPublicSearchNormalizeMeshPhraseKey')) {
+    function muginPublicSearchNormalizeMeshPhraseKey(string $value): string
+    {
+        $collapsed = preg_replace('/\s+/u', ' ', trim($value));
+        $collapsed = is_string($collapsed) ? $collapsed : trim($value);
+        return function_exists('mb_strtolower')
+            ? mb_strtolower($collapsed, 'UTF-8')
+            : strtolower($collapsed);
+    }
+}
+
+if (!function_exists('muginPublicSearchSplitMeshHeading')) {
+    /**
+     * Splits a [mh] term into the descriptor phrase and any /qualifiers.
+     * Only the descriptor phrase is looked up. Qualifiers are reattached later.
+     *
+     * @return array{descriptor:string,qualifiers:array<int,string>}
+     */
+    function muginPublicSearchSplitMeshHeading(string $term): array
+    {
+        $parts = explode('/', $term);
+        $descriptor = trim((string) array_shift($parts));
+        $qualifiers = [];
+        foreach ($parts as $part) {
+            $qualifier = trim((string) $part);
+            if ($qualifier !== '') {
+                $qualifiers[] = $qualifier;
+            }
+        }
+        return ['descriptor' => $descriptor, 'qualifiers' => $qualifiers];
+    }
+}
+
+if (!function_exists('muginPublicSearchOfficialMeshQualifiers')) {
+    /**
+     * Official MeSH topical qualifiers (NLM scope-note names, July 2025).
+     * Keys treat "&" and "and" as the same spelling. Abbreviations are absent.
+     *
+     * @return array<string,string> Normalized key -> official name.
+     */
+    function muginPublicSearchOfficialMeshQualifiers(): array
+    {
+        static $map = null;
+        if (is_array($map)) {
+            return $map;
+        }
+        $names = [
+            'Abnormalities',
+            'Administration & Dosage',
+            'Adverse Effects',
+            'Agonists',
+            'Analogs & Derivatives',
+            'Analysis',
+            'Anatomy & Histology',
+            'Antagonists & Inhibitors',
+            'Biosynthesis',
+            'Blood',
+            'Blood Supply',
+            'Cerebrospinal Fluid',
+            'Chemical Synthesis',
+            'Chemically Induced',
+            'Chemistry',
+            'Classification',
+            'Complications',
+            'Congenital',
+            'Cytology',
+            'Deficiency',
+            'Diagnosis',
+            'Diagnostic Imaging',
+            'Diet Therapy',
+            'Drug Effects',
+            'Drug Therapy',
+            'Economics',
+            'Education',
+            'Embryology',
+            'Enzymology',
+            'Epidemiology',
+            'Ethics',
+            'Ethnology',
+            'Etiology',
+            'Genetics',
+            'Growth & Development',
+            'History',
+            'Immunology',
+            'Injuries',
+            'Innervation',
+            'Instrumentation',
+            'Isolation & Purification',
+            'Legislation & Jurisprudence',
+            'Metabolism',
+            'Methods',
+            'Microbiology',
+            'Mortality',
+            'Nursing',
+            'Organization & Administration',
+            'Parasitology',
+            'Pathogenicity',
+            'Pathology',
+            'Pharmacokinetics',
+            'Pharmacology',
+            'Physiology',
+            'Physiopathology',
+            'Poisoning',
+            'Prevention & Control',
+            'Psychology',
+            'Radiation Effects',
+            'Radiotherapy',
+            'Rehabilitation',
+            'Secondary',
+            'Standards',
+            'Statistics & Numerical Data',
+            'Supply & Distribution',
+            'Surgery',
+            'Therapeutic Use',
+            'Therapy',
+            'Toxicity',
+            'Transmission',
+            'Transplantation',
+            'Trends',
+            'Ultrastructure',
+            'Urine',
+            'Veterinary',
+            'Virology',
+        ];
+        $map = [];
+        foreach ($names as $name) {
+            $key = str_replace('&', 'and', muginPublicSearchNormalizeMeshPhraseKey($name));
+            $key = preg_replace('/\s+/u', ' ', $key);
+            $map[is_string($key) ? trim($key) : $name] = $name;
+        }
+        return $map;
+    }
+}
+
+if (!function_exists('muginPublicSearchOfficialMeshQualifier')) {
+    /**
+     * Official qualifier name, or null when the text is an abbreviation or unknown.
+     */
+    function muginPublicSearchOfficialMeshQualifier(string $qualifier): ?string
+    {
+        $key = str_replace('&', 'and', muginPublicSearchNormalizeMeshPhraseKey($qualifier));
+        $key = preg_replace('/\s+/u', ' ', $key);
+        $key = is_string($key) ? trim($key) : '';
+        if ($key === '') {
+            return null;
+        }
+        $map = muginPublicSearchOfficialMeshQualifiers();
+        return $map[$key] ?? null;
+    }
+}
+
+if (!function_exists('muginPublicSearchBuildCanonicalMeshHeading')) {
+    /**
+     * Descriptor plus any qualifiers that are official full names.
+     * Unknown qualifiers are left off. The descriptor stays.
+     *
+     * @param array<int,string> $qualifiers
+     */
+    function muginPublicSearchBuildCanonicalMeshHeading(string $descriptorName, array $qualifiers): string
+    {
+        $descriptorName = trim($descriptorName);
+        if ($descriptorName === '') {
+            return '';
+        }
+        $kept = [];
+        foreach ($qualifiers as $qualifier) {
+            $official = muginPublicSearchOfficialMeshQualifier((string) $qualifier);
+            if ($official !== null) {
+                $kept[] = $official;
+            }
+        }
+        if ($kept === []) {
+            return $descriptorName;
+        }
+        return $descriptorName . '/' . implode('/', $kept);
+    }
+}
+
+if (!function_exists('muginPublicSearchParseMeshEfetchRecord')) {
+    /**
+     * Reads one MeSH efetch record.
+     * Descriptors come back as XML. Supplementary concepts and subheadings come
+     * back as the plain MeSH display, which still names the record kind.
+     * kind is descriptor, supplemental, qualifier, or null when the body cannot be read.
+     *
+     * @return array{kind:?string,name:string,labels:array<int,string>}|null
+     */
+    function muginPublicSearchParseMeshEfetchRecord(string $xml): ?array
+    {
+        $trimmed = ltrim($xml);
+        if ($trimmed === '') {
+            return null;
+        }
+        if ($trimmed[0] !== '<') {
+            if (stripos($trimmed, '[Supplementary Concept]') !== false) {
+                return ['kind' => 'supplemental', 'name' => '', 'labels' => []];
+            }
+            if (stripos($trimmed, '[Subheading]') !== false) {
+                return ['kind' => 'qualifier', 'name' => '', 'labels' => []];
+            }
+            return null;
+        }
+        $previous = libxml_use_internal_errors(true);
+        $document = new DOMDocument();
+        $loaded = $document->loadXML($xml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        if ($loaded !== true) {
+            return null;
+        }
+        $xpath = new DOMXPath($document);
+        $descriptor = $xpath->query('//DescriptorRecord');
+        if ($descriptor !== false && $descriptor->length > 0 && $descriptor->item(0) instanceof DOMElement) {
+            $record = $descriptor->item(0);
+            $ui = '';
+            $uiNodes = $xpath->query('./DescriptorUI', $record);
+            if ($uiNodes !== false && $uiNodes->length > 0) {
+                $ui = trim($uiNodes->item(0)->textContent);
+            }
+            if ($ui === '' || strtoupper($ui[0]) !== 'D') {
+                return ['kind' => 'supplemental', 'name' => '', 'labels' => []];
+            }
+            $name = '';
+            $nameNodes = $xpath->query('./DescriptorName/String', $record);
+            if ($nameNodes !== false && $nameNodes->length > 0) {
+                $name = trim($nameNodes->item(0)->textContent);
+            }
+            $labels = $name !== '' ? [$name] : [];
+            $termNodes = $xpath->query('.//Term/String', $record);
+            if ($termNodes !== false) {
+                foreach ($termNodes as $termNode) {
+                    $label = trim($termNode->textContent);
+                    if ($label !== '') {
+                        $labels[] = $label;
+                    }
+                }
+            }
+            if ($name === '') {
+                return null;
+            }
+            return ['kind' => 'descriptor', 'name' => $name, 'labels' => $labels];
+        }
+        $supplemental = $xpath->query('//SupplementalRecord');
+        if ($supplemental !== false && $supplemental->length > 0) {
+            return ['kind' => 'supplemental', 'name' => '', 'labels' => []];
+        }
+        $qualifier = $xpath->query('//QualifierRecord');
+        if ($qualifier !== false && $qualifier->length > 0) {
+            return ['kind' => 'qualifier', 'name' => '', 'labels' => []];
+        }
+        return null;
+    }
+}
+
+if (!function_exists('muginPublicSearchResolveMeshPhrase')) {
+    /**
+     * Quoted MeSH-database lookup used only after the exact descriptor name missed.
+     * A hit counts only when there is exactly one record and the phrase equals
+     * that descriptor's name or one of its entry terms.
+     *
+     * @return array{outcome:string,name:string} outcome is descriptor, downgrade, or unchanged.
+     */
+    function muginPublicSearchResolveMeshPhrase(string $phrase, string $domain = ''): array
+    {
+        $unchanged = ['outcome' => 'unchanged', 'name' => ''];
+        $downgrade = ['outcome' => 'downgrade', 'name' => ''];
+        if (strpos($phrase, '"') !== false) {
+            return $downgrade;
+        }
+        try {
+            $payload = muginPublicSearchNlmGetJson('esearch.fcgi', [
+                'db' => 'mesh',
+                'term' => '"' . $phrase . '"',
+                'retmode' => 'json',
+                'retmax' => '2',
+            ], $domain);
+        } catch (Throwable $exception) {
+            return $unchanged;
+        }
+        $esearch = isset($payload['esearchresult']) && is_array($payload['esearchresult'])
+            ? $payload['esearchresult']
+            : [];
+        $count = (int) ($esearch['count'] ?? 0);
+        $ids = [];
+        foreach ((array) ($esearch['idlist'] ?? []) as $id) {
+            $id = trim((string) $id);
+            if ($id !== '') {
+                $ids[] = $id;
+            }
+        }
+        if ($count !== 1 || count($ids) !== 1) {
+            return $downgrade;
+        }
+        try {
+            $xml = muginPublicSearchNlmGetXml('efetch.fcgi', [
+                'db' => 'mesh',
+                'id' => $ids[0],
+                'retmode' => 'xml',
+            ], $domain);
+        } catch (Throwable $exception) {
+            return $unchanged;
+        }
+        $parsed = muginPublicSearchParseMeshEfetchRecord($xml);
+        if ($parsed === null) {
+            return $unchanged;
+        }
+        if (($parsed['kind'] ?? '') !== 'descriptor') {
+            return $downgrade;
+        }
+        $needle = muginPublicSearchNormalizeMeshPhraseKey($phrase);
+        $matched = false;
+        foreach ((array) ($parsed['labels'] ?? []) as $label) {
+            if (muginPublicSearchNormalizeMeshPhraseKey((string) $label) === $needle) {
+                $matched = true;
+                break;
+            }
+        }
+        $name = trim((string) ($parsed['name'] ?? ''));
+        if (!$matched || $name === '') {
+            return $downgrade;
+        }
+        return ['outcome' => 'descriptor', 'name' => $name];
+    }
+}
+
+if (!function_exists('muginPublicSearchResolveMeshDescriptor')) {
+    /**
+     * Exact descriptor-name lookup first. A confirmed miss may resolve an entry
+     * term. An NLM failure leaves the original [mh] term unchanged.
+     *
+     * @return array{outcome:string,name:string}
+     */
+    function muginPublicSearchResolveMeshDescriptor(string $descriptor, string $domain = ''): array
+    {
+        $unchanged = ['outcome' => 'unchanged', 'name' => ''];
+        $downgrade = ['outcome' => 'downgrade', 'name' => ''];
+        $descriptor = trim($descriptor);
+        if ($descriptor === '' || strpos($descriptor, '"') !== false) {
+            return $downgrade;
+        }
+        $validation = muginPublicSearchValidateMeshTerm($descriptor, $domain);
+        if (($validation['valid'] ?? false) === true && !empty($validation['uid'])) {
+            $details = muginPublicSearchFetchMeshDetails([(string) $validation['uid']], $domain);
+            $detail = $details[(string) $validation['uid']] ?? null;
+            if (!is_array($detail) || trim((string) ($detail['name'] ?? '')) === '') {
+                return $unchanged;
+            }
+            $meshUi = trim((string) ($detail['meshUi'] ?? ''));
+            if ($meshUi === '') {
+                return $unchanged;
+            }
+            if (strtoupper($meshUi[0]) !== 'D') {
+                return $downgrade;
+            }
+            return ['outcome' => 'descriptor', 'name' => trim((string) $detail['name'])];
+        }
+        if (($validation['valid'] ?? true) !== false) {
+            return $unchanged;
+        }
+        return muginPublicSearchResolveMeshPhrase($descriptor, $domain);
+    }
+}
+
 if (!function_exists('muginPublicSearchCanonicalizeAllMeshTermsWithNlmDetailed')) {
     /**
      * Detailed variant of muginPublicSearchCanonicalizeAllMeshTermsWithNlm():
-     * ported from canonicalizeAllMeshTermsWithNlm() in meshValidator.js
-     * (Step 2b) - rewrites valid [mh] terms to NLM's canonical Descriptor
-     * Name, and downgrades invalid/hallucinated [mh] terms to [tiab] so an
-     * invalid MeSH tag never reaches PubMed - and additionally returns a
-     * process-details report describing what changed, for the "mesh"
-     * process-details step.
+     * rewrites a confirmed descriptor to NLM's canonical name, maps a unique
+     * entry term onto that descriptor, keeps official /qualifiers, and
+     * downgrades an unconfirmed [mh] term to [tiab]. An NLM failure leaves
+     * the original term in place. Returns a process-details report.
      *
      * @param string $searchString
      * @param string $domain
@@ -5554,46 +5918,56 @@ if (!function_exists('muginPublicSearchCanonicalizeAllMeshTermsWithNlmDetailed')
             return ['value' => $searchString, 'report' => muginPublicSearchBuildEmptyMeshReport($searchString)];
         }
 
-        $validationByTermKey = [];
         $seenTermKeys = [];
         foreach ($meshTerms as $entry) {
-            $key = strtolower($entry['term']);
-            if (isset($seenTermKeys[$key])) {
-                continue;
-            }
-            $seenTermKeys[$key] = true;
-            $validationByTermKey[$key] = muginPublicSearchValidateMeshTerm($entry['term'], $domain);
+            $seenTermKeys[strtolower($entry['term'])] = true;
         }
-
-        $uids = [];
-        foreach ($validationByTermKey as $validation) {
-            if (!empty($validation['uid'])) {
-                $uids[] = (string) $validation['uid'];
-            }
-        }
-        $canonicalNames = !empty($uids) ? muginPublicSearchFetchMeshDetails($uids, $domain) : [];
 
         $result = $searchString;
         $invalidTerms = [];
         $renamedTerms = [];
+        $resolvedByDescriptor = [];
+        $renamedSeen = [];
         foreach ($meshTerms as $entry) {
-            $key = strtolower($entry['term']);
-            $validation = $validationByTermKey[$key] ?? ['valid' => true, 'uid' => null];
-            if (($validation['valid'] ?? false) === true && !empty($validation['uid']) && isset($canonicalNames[(string) $validation['uid']])) {
-                $canonical = $canonicalNames[(string) $validation['uid']];
-                $replacement = '"' . $canonical . '"[mh]';
-                if ($replacement !== $entry['fullMatch']) {
-                    $result = str_replace($entry['fullMatch'], $replacement, $result);
-                    if (strtolower($canonical) !== $key) {
-                        $renamedTerms[] = ['from' => $entry['term'], 'to' => $canonical];
-                    }
-                }
+            $split = muginPublicSearchSplitMeshHeading($entry['term']);
+            $descriptorKey = muginPublicSearchNormalizeMeshPhraseKey($split['descriptor']);
+            if (!array_key_exists($descriptorKey, $resolvedByDescriptor)) {
+                $resolvedByDescriptor[$descriptorKey] = muginPublicSearchResolveMeshDescriptor(
+                    $split['descriptor'],
+                    $domain
+                );
+            }
+            $resolved = $resolvedByDescriptor[$descriptorKey];
+            $outcome = (string) ($resolved['outcome'] ?? 'unchanged');
+            if ($outcome === 'unchanged') {
                 continue;
             }
-            if (($validation['valid'] ?? true) === false) {
+            if ($outcome === 'downgrade') {
                 $replacement = '"' . $entry['term'] . '"[tiab]';
-                $result = str_replace($entry['fullMatch'], $replacement, $result);
+                if ($replacement !== $entry['fullMatch']) {
+                    $result = str_replace($entry['fullMatch'], $replacement, $result);
+                }
                 $invalidTerms[] = $entry['term'];
+                continue;
+            }
+            $heading = muginPublicSearchBuildCanonicalMeshHeading(
+                (string) ($resolved['name'] ?? ''),
+                $split['qualifiers']
+            );
+            if ($heading === '') {
+                continue;
+            }
+            $replacement = '"' . $heading . '"[mh]';
+            if ($replacement !== $entry['fullMatch']) {
+                $result = str_replace($entry['fullMatch'], $replacement, $result);
+            }
+            $renameKey = strtolower($entry['term']);
+            if (
+                !isset($renamedSeen[$renameKey])
+                && muginPublicSearchNormalizeMeshPhraseKey($heading) !== muginPublicSearchNormalizeMeshPhraseKey($entry['term'])
+            ) {
+                $renamedSeen[$renameKey] = true;
+                $renamedTerms[] = ['from' => $entry['term'], 'to' => $heading];
             }
         }
         $invalidTerms = array_values(array_unique($invalidTerms));
@@ -5684,21 +6058,15 @@ if (!function_exists('muginPublicSearchBuildPubMedTranslationPromptInput')) {
             'detectedConcepts' => muginPublicSearchNormalizeSimpleList($meta['detectedConcepts'] ?? []),
             'intentType' => trim((string) ($meta['intentType'] ?? '')),
             'conceptCoverage' => is_array($meta['conceptCoverage'] ?? null) ? $meta['conceptCoverage'] : new stdClass(),
-            'hardFilterHints' => is_array($llmIntent['hardFilterHints'] ?? null) ? $llmIntent['hardFilterHints'] : new stdClass(),
+            'hardFilterHints' => new stdClass(),
             'softFilterHints' => muginPublicSearchNormalizeSimpleList($llmIntent['softFilterHints'] ?? []),
             'sourceSpecificHints' => is_array($llmIntent['sourceSpecificHints'] ?? null) ? $llmIntent['sourceSpecificHints'] : new stdClass(),
-            // canonicalHardFilters/selectedTopics/selectedLimits mirror the
-            // website widget's own limit-tree selection state, which has no
-            // equivalent concept in the public API's simpler hardFilters
-            // schema - passed through as the closest available equivalent
-            // (the API's own already-validated hardFilters) / empty arrays.
-            'canonicalHardFilters' => !empty($hardFilters) ? $hardFilters : new stdClass(),
+            // Limits stay out of the topic string. They are applied beside it.
+            'canonicalHardFilters' => new stdClass(),
             'selectedTopics' => muginPublicSearchNormalizeSimpleList(
                 $intentContext['selectedTopics'] ?? ($intentContext['selectedTopicIds'] ?? [])
             ),
-            'selectedLimits' => muginPublicSearchNormalizeSimpleList(
-                $intentContext['selectedLimits'] ?? ($intentContext['selectedLimitIds'] ?? [])
-            ),
+            'selectedLimits' => [],
         ];
 
         $hasStructuredContext = false;
@@ -6031,8 +6399,8 @@ if (!function_exists('muginPublicSearchJudgePubmedClauseSample')) {
             : ['model' => '', 'reasoningEffort' => 'none', 'verbosity' => 'low'];
         $danish = in_array(strtolower(trim($language)), ['da', 'dk'], true);
         $instruction = $danish
-            ? 'Du vurderer, om en PubMed-søgestreng finder artikler, der besvarer brugerens fritekst. Du får JSON med userText, baselineQuery, probedQuery, hitCount og articles (title, abstract, mesh, keywords). Returnér KUN JSON med felterne fits (boolean) og revisedQuery (string). fits er true kun når hitCount og de viste artikler viser, at probedQuery besvarer userText: ikke tom, ikke overvældende bred, og artiklerne handler om spørgsmålet. Når fits er true, skal revisedQuery være en tom streng. Når fits er false, er revisedQuery én PubMed-søgestreng, der tager udgangspunkt i baselineQuery. Den må ændre [ti], [tiab] og MeSH, men må ikke tilføje emner, som userText ikke understøtter. Hvis probedQuery er forskellig fra baselineQuery, er probedQuery en forkastet rettelse, og den nye streng skal ikke bygge videre på den. Returnér ingen forklaring.'
-            : 'You judge whether a PubMed search string finds articles that answer the user\'s free text. You receive JSON with userText, baselineQuery, probedQuery, hitCount and articles (title, abstract, mesh, keywords). Return ONLY JSON with fits (boolean) and revisedQuery (string). fits is true only when hitCount and the shown articles show that probedQuery answers userText: not empty, not overwhelmingly broad, and the articles are about the question. When fits is true, revisedQuery must be an empty string. When fits is false, revisedQuery is one PubMed search string based on baselineQuery. It may change [ti], [tiab] and MeSH, and must not add topics that userText does not support. If probedQuery differs from baselineQuery, probedQuery was a rejected revision and the new string must not build on it. Do not return an explanation.';
+            ? 'Du vurderer, om en PubMed-søgestreng finder artikler, der besvarer brugerens fritekst. Du får JSON med userText, baselineQuery, probedQuery, hitCount og articles (title, abstract, mesh, keywords). Returnér KUN JSON med felterne fits (boolean) og revisedQuery (string). fits er true, når hitCount ikke er 0, og de viste artikler handler om userText. Et højt hitCount er ikke i sig selv grund til at sætte fits til false. fits er false, når hitCount er 0, eller artiklerne handler om noget andet end userText. Når fits er true, skal revisedQuery være en tom streng. Når fits er false, er revisedQuery én PubMed-søgestreng, som må ændre [ti], [tiab] og MeSH, men må ikke tilføje emner, som userText ikke understøtter. Returnér ingen forklaring.'
+            : 'You judge whether a PubMed search string finds articles that answer the user\'s free text. You receive JSON with userText, baselineQuery, probedQuery, hitCount and articles (title, abstract, mesh, keywords). Return ONLY JSON with fits (boolean) and revisedQuery (string). fits is true when hitCount is not 0 and the shown articles are about userText. A high hitCount is not by itself a reason to set fits to false. fits is false when hitCount is 0 or the articles are about something other than userText. When fits is true, revisedQuery must be an empty string. When fits is false, revisedQuery is one PubMed search string. It may change [ti], [tiab] and MeSH, and must not add topics that userText does not support. Do not return an explanation.';
         $requestPayload = [
             'model' => (string) ($taskSettings['model'] ?? ''),
             'input' => [
@@ -6194,6 +6562,8 @@ if (!function_exists('muginPublicSearchRefinePubmedFreetextClause')) {
                 ]);
                 break;
             }
+            // The last probe can keep the clause it just tested. Its revisedQuery
+            // is not applied, so this round cannot start another revision.
             if ($iteration === $maxIterations) {
                 $recordReviewStep($stepId, [
                     'iteration' => $iteration,
@@ -6341,6 +6711,435 @@ if (!function_exists('muginPublicSearchCollectNlmEsearchOutputMessages')) {
             $output[] = $text;
         }
         return $output;
+    }
+}
+
+if (!function_exists('muginPublicSearchNlmStringList')) {
+    /**
+     * @param mixed $value
+     * @return array<int,string>
+     */
+    function muginPublicSearchNlmStringList($value): array
+    {
+        if (is_string($value)) {
+            $value = [$value];
+        }
+        if (!is_array($value)) {
+            return [];
+        }
+        $items = [];
+        foreach ($value as $item) {
+            $text = trim((string) $item);
+            if ($text !== '') {
+                $items[] = $text;
+            }
+        }
+        return $items;
+    }
+}
+
+if (!function_exists('muginPublicSearchCollectPubmedInterfaceProblems')) {
+    /**
+     * The lists PubMed shows as a warning or an error in its search interface.
+     * "No items found." is an empty result and is left out.
+     *
+     * @param array<string,mixed> $esearch
+     * @return array{phrasesNotFound:array<int,string>,fieldsNotFound:array<int,string>,phrasesIgnored:array<int,string>,quotedPhrasesNotFound:array<int,string>,outputMessages:array<int,string>}
+     */
+    function muginPublicSearchCollectPubmedInterfaceProblems(array $esearch): array
+    {
+        $errorList = isset($esearch['errorlist']) && is_array($esearch['errorlist']) ? $esearch['errorlist'] : [];
+        $warningList = isset($esearch['warninglist']) && is_array($esearch['warninglist']) ? $esearch['warninglist'] : [];
+        return [
+            'phrasesNotFound' => muginPublicSearchNlmStringList($errorList['phrasesnotfound'] ?? []),
+            'fieldsNotFound' => muginPublicSearchNlmStringList($errorList['fieldsnotfound'] ?? []),
+            'phrasesIgnored' => muginPublicSearchNlmStringList($warningList['phrasesignored'] ?? []),
+            'quotedPhrasesNotFound' => muginPublicSearchNlmStringList($warningList['quotedphrasesnotfound'] ?? []),
+            'outputMessages' => muginPublicSearchCollectNlmEsearchOutputMessages($esearch),
+        ];
+    }
+}
+
+if (!function_exists('muginPublicSearchPubmedInterfaceProblemsAreEmpty')) {
+    /**
+     * @param array{phrasesNotFound:array<int,string>,fieldsNotFound:array<int,string>,phrasesIgnored:array<int,string>,quotedPhrasesNotFound:array<int,string>,outputMessages:array<int,string>} $problems
+     */
+    function muginPublicSearchPubmedInterfaceProblemsAreEmpty(array $problems): bool
+    {
+        foreach (['phrasesNotFound', 'fieldsNotFound', 'phrasesIgnored', 'quotedPhrasesNotFound', 'outputMessages'] as $key) {
+            if (!empty($problems[$key])) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+if (!function_exists('muginPublicSearchProbePubmedInterfaceProblems')) {
+    /**
+     * @return array{phrasesNotFound:array<int,string>,fieldsNotFound:array<int,string>,phrasesIgnored:array<int,string>,quotedPhrasesNotFound:array<int,string>,outputMessages:array<int,string>}|null
+     */
+    function muginPublicSearchProbePubmedInterfaceProblems(string $query, string $domain = ''): ?array
+    {
+        $query = trim($query);
+        if ($query === '') {
+            return muginPublicSearchCollectPubmedInterfaceProblems([]);
+        }
+        try {
+            $payload = muginPublicSearchNlmGetJson('esearch.fcgi', [
+                'db' => 'pubmed',
+                'term' => $query,
+                'retmode' => 'json',
+                'retmax' => '0',
+            ], $domain);
+        } catch (Throwable $exception) {
+            return null;
+        }
+        $esearch = isset($payload['esearchresult']) && is_array($payload['esearchresult'])
+            ? $payload['esearchresult']
+            : [];
+        return muginPublicSearchCollectPubmedInterfaceProblems($esearch);
+    }
+}
+
+if (!function_exists('muginPublicSearchIsPubmedStopword')) {
+    function muginPublicSearchIsPubmedStopword(string $word): bool
+    {
+        static $stopwords = null;
+        if ($stopwords === null) {
+            $stopwords = array_fill_keys([
+                'a', 'about', 'again', 'all', 'almost', 'also', 'although', 'always', 'among', 'an', 'and',
+                'another', 'any', 'are', 'as', 'at', 'be', 'because', 'been', 'before', 'being', 'between',
+                'both', 'but', 'by', 'can', 'could', 'did', 'do', 'does', 'done', 'due', 'during', 'each',
+                'either', 'enough', 'especially', 'etc', 'for', 'found', 'from', 'further', 'had', 'has',
+                'have', 'having', 'here', 'how', 'however', 'i', 'if', 'in', 'into', 'is', 'it', 'its',
+                'itself', 'just', 'kg', 'km', 'made', 'mainly', 'make', 'may', 'mg', 'might', 'ml', 'mm',
+                'most', 'mostly', 'must', 'nearly', 'neither', 'no', 'nor', 'obtained', 'of', 'often', 'on',
+                'our', 'overall', 'perhaps', 'pmid', 'quite', 'rather', 'really', 'regarding', 'seem', 'seen',
+                'several', 'should', 'show', 'showed', 'shown', 'shows', 'significantly', 'since', 'so', 'some',
+                'such', 'than', 'that', 'the', 'their', 'theirs', 'them', 'then', 'there', 'therefore', 'these',
+                'they', 'this', 'those', 'through', 'thus', 'to', 'upon', 'use', 'used', 'using', 'various',
+                'very', 'was', 'we', 'were', 'what', 'when', 'which', 'while', 'with', 'within', 'without',
+                'would',
+            ], true);
+        }
+        return isset($stopwords[strtolower(trim($word))]);
+    }
+}
+
+if (!function_exists('muginPublicSearchMaskPubmedQuotes')) {
+    /**
+     * @return array{0:string,1:array<string,string>}
+     */
+    function muginPublicSearchMaskPubmedQuotes(string $query): array
+    {
+        $quotes = [];
+        $masked = preg_replace_callback('/"[^"]*"/', static function ($match) use (&$quotes) {
+            $key = '@@Q' . count($quotes) . '@@';
+            $quotes[$key] = $match[0];
+            return $key;
+        }, $query);
+        return [(string) $masked, $quotes];
+    }
+}
+
+if (!function_exists('muginPublicSearchTidyPubmedBooleanSyntax')) {
+    /**
+     * Removes empty groups and boolean operators left behind when a term is dropped.
+     * Operators inside quotes stay as written.
+     */
+    function muginPublicSearchTidyPubmedBooleanSyntax(string $query): string
+    {
+        [$masked, $quotes] = muginPublicSearchMaskPubmedQuotes($query);
+        $previous = null;
+        while ($masked !== $previous) {
+            $previous = $masked;
+            $masked = preg_replace('/\(\s*\)/', ' ', $masked);
+            $masked = preg_replace('/\(\s*(?:AND|OR|NOT)\b\s*/i', '(', (string) $masked);
+            $masked = preg_replace('/\s+\b(?:AND|OR)\b\s*\)/i', ')', (string) $masked);
+            $masked = preg_replace('/\b(AND|OR)\b(?:\s+\b\1\b)+/i', '$1', (string) $masked);
+            $masked = preg_replace('/^\s*(?:AND|OR|NOT)\b\s*/i', '', (string) $masked);
+            $masked = preg_replace('/\s+\b(?:AND|OR|NOT)\b\s*$/i', '', (string) $masked);
+            $masked = trim((string) preg_replace('/\s+/', ' ', (string) $masked));
+        }
+        $restored = strtr($masked, $quotes);
+        $restored = trim($restored);
+        if ($restored === '' || !muginPublicSearchPubmedQueryIsExecutable($restored)) {
+            return '';
+        }
+        return $restored;
+    }
+}
+
+if (!function_exists('muginPublicSearchRemovePubmedProblemTerm')) {
+    /**
+     * Drops one term PubMed reported. A bare AND, OR or NOT is left in place.
+     */
+    function muginPublicSearchRemovePubmedProblemTerm(string $query, string $term): string
+    {
+        $term = trim($term);
+        if ($term === '' || strpos($term, '"') !== false) {
+            return $query;
+        }
+        $quotedTerm = preg_quote($term, '/');
+        $query = (string) preg_replace('/"' . $quotedTerm . '"\s*\[[^\]]+\]/iu', ' ', $query);
+        $query = (string) preg_replace('/(?<![\p{L}\p{N}])' . $quotedTerm . '\s*\[[^\]]+\]/iu', ' ', $query);
+        if (preg_match('/^(?:AND|OR|NOT)$/i', $term) === 1) {
+            return $query;
+        }
+        [$masked, $quotes] = muginPublicSearchMaskPubmedQuotes($query);
+        $masked = (string) preg_replace('/(?<![\p{L}\p{N}])' . $quotedTerm . '(?![\p{L}\p{N}])/iu', ' ', $masked);
+        return strtr($masked, $quotes);
+    }
+}
+
+if (!function_exists('muginPublicSearchExpandUnindexedQuotedPhrase')) {
+    /**
+     * PubMed returns the missing phrase as `"words"[field]`.
+     * Each remaining word keeps that field. A single unknown word is unquoted,
+     * so the next probe can drop it when PubMed still cannot search it.
+     */
+    function muginPublicSearchExpandUnindexedQuotedPhrase(string $quotedClause): string
+    {
+        if (preg_match('/^"(.*)"\[([^\]]+)\]$/u', trim($quotedClause), $match) !== 1) {
+            return '';
+        }
+        $phrase = trim((string) $match[1]);
+        $tag = trim((string) $match[2]);
+        if ($phrase === '' || $tag === '' || strpos($phrase, '"') !== false) {
+            return '';
+        }
+        $pieces = [];
+        foreach (preg_split('/\s+/u', $phrase) ?: [] as $word) {
+            $word = trim((string) $word, " \t,.;:");
+            if ($word === '' || muginPublicSearchIsPubmedStopword($word)) {
+                continue;
+            }
+            $pieces[] = '"' . $word . '"[' . $tag . ']';
+        }
+        if ($pieces === []) {
+            return ' ';
+        }
+        if (count($pieces) === 1 && strcasecmp($pieces[0], trim($quotedClause)) === 0) {
+            if (preg_match('/^"(.*)"\[([^\]]+)\]$/u', $pieces[0], $single) === 1) {
+                return $single[1] . '[' . $single[2] . ']';
+            }
+        }
+        if (count($pieces) === 1) {
+            return $pieces[0];
+        }
+        return '(' . implode(' AND ', $pieces) . ')';
+    }
+}
+
+if (!function_exists('muginPublicSearchRewritePubmedQueryForInterface')) {
+    /**
+     * @param array{phrasesNotFound:array<int,string>,fieldsNotFound:array<int,string>,phrasesIgnored:array<int,string>,quotedPhrasesNotFound:array<int,string>,outputMessages:array<int,string>} $problems
+     */
+    function muginPublicSearchRewritePubmedQueryForInterface(string $query, array $problems): string
+    {
+        $quoted = $problems['quotedPhrasesNotFound'] ?? [];
+        usort($quoted, static function ($left, $right) {
+            return strlen((string) $right) <=> strlen((string) $left);
+        });
+        foreach ($quoted as $clause) {
+            $clause = trim((string) $clause);
+            $replacement = muginPublicSearchExpandUnindexedQuotedPhrase($clause);
+            if ($replacement === '' || stripos($query, $clause) === false) {
+                continue;
+            }
+            $query = str_ireplace($clause, $replacement, $query);
+        }
+        foreach (array_merge($problems['phrasesNotFound'] ?? [], $problems['phrasesIgnored'] ?? []) as $term) {
+            $query = muginPublicSearchRemovePubmedProblemTerm($query, (string) $term);
+        }
+        foreach ($problems['fieldsNotFound'] ?? [] as $field) {
+            $field = trim((string) $field);
+            if ($field === '' || strpos($field, '"') !== false) {
+                continue;
+            }
+            [$masked, $quotes] = muginPublicSearchMaskPubmedQuotes($query);
+            $masked = (string) preg_replace('/\[' . preg_quote($field, '/') . '\]/i', '[tiab]', $masked);
+            $query = strtr($masked, $quotes);
+        }
+        foreach ($problems['outputMessages'] ?? [] as $message) {
+            if (stripos((string) $message, 'wildcard') === false) {
+                continue;
+            }
+            [$masked, $quotes] = muginPublicSearchMaskPubmedQuotes($query);
+            $query = strtr(str_replace('*', '', $masked), $quotes);
+        }
+        return muginPublicSearchTidyPubmedBooleanSyntax($query);
+    }
+}
+
+if (!function_exists('muginPublicSearchSplitTopLevelPubmedAnd')) {
+    /**
+     * @return array<int,string>
+     */
+    function muginPublicSearchSplitTopLevelPubmedAnd(string $query): array
+    {
+        $parts = [];
+        $buffer = '';
+        $depth = 0;
+        $inQuote = false;
+        $length = strlen($query);
+        for ($i = 0; $i < $length; $i++) {
+            $ch = $query[$i];
+            if ($ch === '"') {
+                $inQuote = !$inQuote;
+                $buffer .= $ch;
+                continue;
+            }
+            if (!$inQuote && $ch === '(') {
+                $depth++;
+            } elseif (!$inQuote && $ch === ')') {
+                $depth = max(0, $depth - 1);
+            }
+            if (!$inQuote && $depth === 0 && preg_match('/\G\s+AND\s+/i', $query, $match, 0, $i) === 1) {
+                $part = trim($buffer);
+                if ($part !== '') {
+                    $parts[] = $part;
+                }
+                $buffer = '';
+                $i += strlen($match[0]) - 1;
+                continue;
+            }
+            $buffer .= $ch;
+        }
+        $part = trim($buffer);
+        if ($part !== '') {
+            $parts[] = $part;
+        }
+        return $parts;
+    }
+}
+
+if (!function_exists('muginPublicSearchTopicClauseIsAppliedLimit')) {
+    /**
+     * A clause the limit controls already apply: language, year, geography,
+     * publication type, or a humans/animals block. Topic terms stay.
+     */
+    function muginPublicSearchTopicClauseIsAppliedLimit(string $clause): bool
+    {
+        $clause = trim($clause);
+        if ($clause === '') {
+            return false;
+        }
+        while (muginPublicSearchIsWrappedInOuterParens($clause)) {
+            $clause = trim(substr($clause, 1, -1));
+        }
+        $andParts = muginPublicSearchSplitTopLevelPubmedAnd($clause);
+        if (count($andParts) > 1) {
+            foreach ($andParts as $part) {
+                if (!muginPublicSearchTopicClauseIsAppliedLimit($part)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (preg_match_all('/(?:"([^"]+)"|([^"\s\[\]]+))\s*\[([A-Za-z]+)\]/', $clause, $matches, PREG_SET_ORDER) < 1) {
+            return false;
+        }
+        $filterTags = ['la' => true, 'dp' => true, 'ad' => true, 'pt' => true];
+        $populationWords = [
+            'human' => true,
+            'humans' => true,
+            'patient' => true,
+            'patients' => true,
+            'animal' => true,
+            'animals' => true,
+        ];
+        $allFilterTags = true;
+        $allPopulation = true;
+        $singleTerm = '';
+        $singleTag = '';
+        foreach ($matches as $match) {
+            $term = trim((string) ($match[1] !== '' ? $match[1] : $match[2]));
+            $tag = strtolower((string) $match[3]);
+            $singleTerm = strtolower($term);
+            $singleTag = $tag;
+            if (!isset($filterTags[$tag])) {
+                $allFilterTags = false;
+            }
+            if (!isset($populationWords[$singleTerm])) {
+                $allPopulation = false;
+            }
+        }
+        if ($allFilterTags) {
+            return true;
+        }
+        if ($allPopulation && count($matches) >= 2) {
+            return true;
+        }
+        return count($matches) === 1
+            && in_array($singleTerm, ['human', 'humans'], true)
+            && in_array($singleTag, ['mh', 'tiab'], true);
+    }
+}
+
+if (!function_exists('muginPublicSearchStripAppliedLimitClausesFromTopicQuery')) {
+    /**
+     * Keeps the topic. Drops limit clauses the form already applies beside it.
+     * An all-limit string is left unchanged so a topic-only search is not blanked.
+     */
+    function muginPublicSearchStripAppliedLimitClausesFromTopicQuery(string $query): string
+    {
+        $query = trim($query);
+        if ($query === '') {
+            return '';
+        }
+        $parts = muginPublicSearchSplitTopLevelPubmedAnd($query);
+        $kept = [];
+        foreach ($parts as $part) {
+            if (!muginPublicSearchTopicClauseIsAppliedLimit($part)) {
+                $kept[] = $part;
+            }
+        }
+        if ($kept === [] || count($kept) === count($parts)) {
+            return $query;
+        }
+        $rebuilt = muginPublicSearchTidyPubmedBooleanSyntax(implode(' AND ', $kept));
+        return $rebuilt !== '' ? $rebuilt : $query;
+    }
+}
+
+if (!function_exists('muginPublicSearchQuietPubmedQueryForInterface')) {
+    /**
+     * Makes one PubMed string pasteable into the PubMed interface.
+     * A transport failure leaves the string unchanged. A string PubMed already
+     * accepts is unchanged. Zero hits are kept.
+     */
+    function muginPublicSearchQuietPubmedQueryForInterface(string $query, string $domain = ''): string
+    {
+        $original = trim($query);
+        if ($original === '' || !muginPublicSearchPubmedQueryIsExecutable($original)) {
+            return $query;
+        }
+        $current = $original;
+        for ($pass = 0; $pass < 3; $pass++) {
+            $problems = muginPublicSearchProbePubmedInterfaceProblems($current, $domain);
+            if ($problems === null) {
+                return $query;
+            }
+            if (muginPublicSearchPubmedInterfaceProblemsAreEmpty($problems)) {
+                return $current;
+            }
+            $rewritten = muginPublicSearchRewritePubmedQueryForInterface($current, $problems);
+            if ($rewritten === '' || $rewritten === $current) {
+                break;
+            }
+            $current = $rewritten;
+        }
+        $problems = muginPublicSearchProbePubmedInterfaceProblems($current, $domain);
+        if (
+            $problems !== null
+            && muginPublicSearchPubmedInterfaceProblemsAreEmpty($problems)
+            && muginPublicSearchPubmedQueryIsExecutable($current)
+        ) {
+            return $current;
+        }
+        return $query;
     }
 }
 
@@ -6525,14 +7324,12 @@ if (!function_exists('muginPublicSearchTranslatePubMedQuery')) {
                 $translated = '';
             }
         }
-        // Hard filters are appended deterministically later. Remove a trailing
-        // language-only clause if the LLM redundantly copied canonical
-        // language filters into the topical PubMed query.
-        $translated = trim((string) preg_replace(
-            '/\s+AND\s+\((?:"?[\p{L}\s-]+"?\[la\](?:\s+OR\s+"?[\p{L}\s-]+"?\[la\])*)\)\s*$/iu',
-            '',
-            $translated
-        ));
+        // Limits are applied beside the topic. Drop a language, year, geography,
+        // publication-type, or human/animal clause the model copied into it.
+        $strippedTopic = muginPublicSearchStripAppliedLimitClausesFromTopicQuery($translated);
+        if ($strippedTopic !== '') {
+            $translated = $strippedTopic;
+        }
         $meta = is_array($llmSemanticIntent['meta'] ?? null) ? $llmSemanticIntent['meta'] : [];
         $rawUserInput = trim((string) ($intentContext['rawUserInput'] ?? $normalizedText));
         $contextualSearchInput = trim((string) ($intentContext['contextualSearchInput'] ?? ''));
@@ -8940,6 +9737,23 @@ if (!function_exists('muginPublicSearchBuildResolvedQueries')) {
                     }
                 }
             }
+            if ($freetextPubMedQuery !== '' && empty($queryOverrides['pubmed'])) {
+                $topicBeforeLimits = $freetextPubMedQuery;
+                $strippedTopic = muginPublicSearchStripAppliedLimitClausesFromTopicQuery($freetextPubMedQuery);
+                if ($strippedTopic !== '') {
+                    $freetextPubMedQuery = $strippedTopic;
+                }
+                $quietTopic = muginPublicSearchQuietPubmedQueryForInterface($freetextPubMedQuery, $domain);
+                if ($quietTopic !== '') {
+                    $freetextPubMedQuery = $quietTopic;
+                }
+                if ($pubmedQuery === $topicBeforeLimits) {
+                    $pubmedQuery = $freetextPubMedQuery;
+                }
+                if ($translatedFreetextPubMedQuery === $topicBeforeLimits) {
+                    $translatedFreetextPubMedQuery = $freetextPubMedQuery;
+                }
+            }
             if (
                 $freetextPubMedQuery !== ''
                 && !empty($standardString)
@@ -9082,6 +9896,11 @@ if (!function_exists('muginPublicSearchBuildResolvedQueries')) {
             $searchStringPayload['finalValidatedQuery'] = $pubmedQuery;
             $searchStringPayload['rawFreetextSanitized'] = true;
             $processReports['searchString'] = $searchStringPayload;
+        }
+
+        if (is_array($processReports['searchString'] ?? null)) {
+            $processReports['searchString']['pubmedQuery'] = $pubmedQuery;
+            $processReports['searchString']['finalValidatedQuery'] = $pubmedQuery;
         }
 
         if (
@@ -13200,6 +14019,427 @@ if (!function_exists('muginPublicSearchGetSemanticLlmConfig')) {
     }
 }
 
+if (!function_exists('muginPublicSearchFinalRerankProvider')) {
+    function muginPublicSearchFinalRerankProvider(): string
+    {
+        $raw = defined('MUGIN_SEMANTIC_LLM_RERANK_CONFIG') && is_array(MUGIN_SEMANTIC_LLM_RERANK_CONFIG)
+            ? MUGIN_SEMANTIC_LLM_RERANK_CONFIG
+            : [];
+        $provider = strtolower(trim((string) ($raw['provider'] ?? 'llm')));
+        return $provider === 'jina' ? 'jina' : 'llm';
+    }
+}
+
+if (!function_exists('muginPublicSearchGetJinaRerankConfig')) {
+    /**
+     * Server-side Jina settings. The API key is never copied to the frontend.
+     *
+     * @return array{apiKey:string,model:string,topN:int,tokenBudget:int,endpoint:string}
+     */
+    function muginPublicSearchGetJinaRerankConfig(): array
+    {
+        $raw = defined('MUGIN_JINA_RERANK_CONFIG') && is_array(MUGIN_JINA_RERANK_CONFIG)
+            ? MUGIN_JINA_RERANK_CONFIG
+            : [];
+        $topN = is_numeric($raw['topN'] ?? null) ? (int) $raw['topN'] : 100;
+        $model = trim((string) ($raw['model'] ?? 'jina-reranker-v3.5'));
+        if ($model === '') {
+            $model = 'jina-reranker-v3.5';
+        }
+        $apiKey = defined('JINA_API_KEY') ? trim((string) JINA_API_KEY) : '';
+        return [
+            'apiKey' => $apiKey,
+            'model' => $model,
+            'topN' => max(2, min(200, $topN)),
+            'tokenBudget' => 100000,
+            'endpoint' => 'https://api.jina.ai/v1/rerank',
+        ];
+    }
+}
+
+if (!function_exists('muginPublicSearchJinaDocumentText')) {
+    function muginPublicSearchJinaDocumentText(string $title, string $abstract): string
+    {
+        $lines = ['Title: ' . trim($title)];
+        $abstract = trim($abstract);
+        if ($abstract !== '') {
+            $lines[] = 'Abstract: ' . $abstract;
+        }
+        return implode("\n", $lines);
+    }
+}
+
+if (!function_exists('muginPublicSearchEstimateTokenCount')) {
+    function muginPublicSearchEstimateTokenCount(string $text): int
+    {
+        $length = function_exists('mb_strlen') ? mb_strlen($text, 'UTF-8') : strlen($text);
+        if ($length < 1) {
+            return 1;
+        }
+        return (int) ceil($length / 4);
+    }
+}
+
+if (!function_exists('muginPublicSearchTrimJinaDocumentsToBudget')) {
+    /**
+     * Drop the lowest-ranked tail until the query plus documents fit the budget.
+     * At least two documents are kept when the input has two or more.
+     *
+     * @param array<int,string> $documents
+     * @return array<int,string>
+     */
+    function muginPublicSearchTrimJinaDocumentsToBudget(string $query, array $documents, int $budget): array
+    {
+        $documents = array_values($documents);
+        if (count($documents) < 2) {
+            return $documents;
+        }
+        $costs = [];
+        $used = muginPublicSearchEstimateTokenCount($query);
+        foreach ($documents as $index => $document) {
+            $cost = muginPublicSearchEstimateTokenCount($document);
+            $costs[$index] = $cost;
+            $used += $cost;
+        }
+        $count = count($documents);
+        while ($count > 2 && $used > $budget) {
+            $count--;
+            $used -= (int) $costs[$count];
+        }
+        return array_slice($documents, 0, $count);
+    }
+}
+
+if (!function_exists('muginPublicSearchRequestJinaRerank')) {
+    /**
+     * One Jina rerank call. Scores stay aligned with $documents.
+     * A short, mismatched, or failed response rejects the whole set.
+     *
+     * @param array<int,string> $documents
+     * @return array{ok:bool,scores:array<int,float>,error:string,cached:bool,model:string}
+     */
+    function muginPublicSearchRequestJinaRerank(string $query, array $documents, bool $useCache, int $ttlSeconds): array
+    {
+        $fail = static function (string $error, string $model = ''): array {
+            return ['ok' => false, 'scores' => [], 'error' => $error, 'cached' => false, 'model' => $model];
+        };
+        $config = muginPublicSearchGetJinaRerankConfig();
+        $model = (string) $config['model'];
+        $documents = array_values($documents);
+        $count = count($documents);
+        if ($count < 2 || trim($query) === '') {
+            return $fail('jina_too_few', $model);
+        }
+        if ($config['apiKey'] === '') {
+            return $fail('jina_not_configured', $model);
+        }
+        $cacheKey = 'jina:' . sha1(muginPublicSearchSafeJsonEncode([
+            'model' => $model,
+            'query' => $query,
+            'documents' => $documents,
+        ]));
+        if ($useCache && $ttlSeconds > 0) {
+            $cached = muginPublicSearchReadCacheValue('final-rerank', $cacheKey);
+            $cachedScores = isset($cached['value']['scores']) && is_array($cached['value']['scores'])
+                ? $cached['value']['scores']
+                : null;
+            if (($cached['hit'] ?? false) === true && is_array($cachedScores) && count($cachedScores) === $count) {
+                $scores = [];
+                foreach ($cachedScores as $score) {
+                    if (!is_numeric($score) || is_bool($score)) {
+                        $scores = [];
+                        break;
+                    }
+                    $scores[] = (float) $score;
+                }
+                if (count($scores) === $count) {
+                    return ['ok' => true, 'scores' => $scores, 'error' => '', 'cached' => true, 'model' => $model];
+                }
+            }
+        }
+        $body = muginPublicSearchSafeJsonEncode([
+            'model' => $model,
+            'query' => $query,
+            'documents' => $documents,
+            'return_documents' => false,
+        ]);
+        $response = muginHttpRequest((string) $config['endpoint'], [
+            'method' => 'POST',
+            'timeout' => 30,
+            'headers' => [
+                'Authorization' => 'Bearer ' . $config['apiKey'],
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ],
+            'body' => $body,
+        ]);
+        $status = (int) ($response['status'] ?? 0);
+        $decoded = json_decode((string) ($response['body'] ?? ''), true);
+        if (($response['ok'] ?? false) !== true || $status !== 200 || !is_array($decoded)) {
+            $error = 'jina_error';
+            if ($status > 0) {
+                $error .= ':' . $status;
+            }
+            return $fail($error, $model);
+        }
+        $rows = isset($decoded['results']) && is_array($decoded['results']) ? $decoded['results'] : null;
+        if ($rows === null) {
+            return $fail('jina_scores_invalid', $model);
+        }
+        $byIndex = [];
+        foreach ($rows as $row) {
+            if (!is_array($row) || !isset($row['index']) || !is_numeric($row['index']) || is_bool($row['index'])) {
+                return $fail('jina_scores_invalid', $model);
+            }
+            if (!isset($row['relevance_score']) || !is_numeric($row['relevance_score']) || is_bool($row['relevance_score'])) {
+                return $fail('jina_scores_invalid', $model);
+            }
+            $index = (int) $row['index'];
+            if ($index < 0 || $index >= $count || isset($byIndex[$index])) {
+                return $fail('jina_scores_invalid', $model);
+            }
+            $byIndex[$index] = (float) $row['relevance_score'];
+        }
+        if (count($byIndex) !== $count) {
+            return $fail('jina_scores_invalid', $model);
+        }
+        ksort($byIndex);
+        $scores = array_values($byIndex);
+        if ($useCache && $ttlSeconds > 0) {
+            muginPublicSearchWriteCacheValue('final-rerank', $cacheKey, ['scores' => $scores], $ttlSeconds);
+        }
+        return ['ok' => true, 'scores' => $scores, 'error' => '', 'cached' => false, 'model' => $model];
+    }
+}
+
+if (!function_exists('muginPublicSearchOrderCandidatesByJinaScores')) {
+    /**
+     * Relevance keeps combinedScore * boost. Best match follows the Jina score.
+     * Returns null when the score list does not cover every candidate.
+     *
+     * @param array<int,array<string,mixed>> $candidates
+     * @param array<int,float> $rawScores
+     * @param array<string,float> $baseById
+     * @return array<int,array<string,mixed>>|null
+     */
+    function muginPublicSearchOrderCandidatesByJinaScores(
+        array $candidates,
+        array $rawScores,
+        array $baseById,
+        bool $bestMatch,
+        float $decisionWeight
+    ): ?array {
+        if (count($candidates) !== count($rawScores) || count($candidates) < 2) {
+            return null;
+        }
+        $rows = [];
+        $displayById = [];
+        $retractedById = [];
+        $idsInOrder = [];
+        foreach ($candidates as $index => $candidate) {
+            $id = (string) ($candidate['id'] ?? '');
+            if ($id === '' || !isset($rawScores[$index]) || !is_numeric($rawScores[$index])) {
+                return null;
+            }
+            $raw = max(0.0, min(1.0, (float) $rawScores[$index]));
+            $hasAbstract = trim((string) ($candidate['abstract'] ?? '')) !== '';
+            $mapped = muginFinalRerankBestMatchDisplayScore($raw * 9.0, $hasAbstract);
+            $retracted = ($candidate['retracted'] ?? false) === true;
+            $idsInOrder[] = $id;
+            $displayById[$id] = $mapped;
+            if ($retracted) {
+                $retractedById[$id] = true;
+            }
+            $factor = muginFinalRerankDecisionBoostFactor($mapped, 1.0, $decisionWeight);
+            if ($retracted) {
+                $factor = min(1.0, $factor);
+            }
+            $base = isset($baseById[$id]) && is_numeric($baseById[$id]) ? (float) $baseById[$id] : 0.0;
+            $rows[] = [
+                'id' => $id,
+                'prior' => $index,
+                'sort' => $base * $factor,
+                'mapped' => $mapped,
+                'llmScoreRaw' => $raw,
+                'retracted' => $retracted,
+                'combinedScore' => $candidate['combinedScore'] ?? null,
+            ];
+        }
+        if ($bestMatch) {
+            $orderedIds = muginFinalRerankOrderByDecisionScore($idsInOrder, $displayById, $retractedById);
+            $byId = [];
+            foreach ($rows as $row) {
+                $byId[$row['id']] = $row;
+                $byId[$row['id']]['sort'] = (float) $displayById[$row['id']];
+            }
+            $ordered = [];
+            foreach ($orderedIds as $orderedId) {
+                if (isset($byId[$orderedId])) {
+                    $ordered[] = $byId[$orderedId];
+                }
+            }
+            return count($ordered) === count($rows) ? $ordered : null;
+        }
+        usort($rows, static function (array $left, array $right): int {
+            $scoreCompare = $right['sort'] <=> $left['sort'];
+            return $scoreCompare !== 0 ? $scoreCompare : ($left['prior'] <=> $right['prior']);
+        });
+        return $rows;
+    }
+}
+
+if (!function_exists('muginPublicSearchApplyJinaFinalRerank')) {
+    /**
+     * Reorder the prepared window with one Jina call. Failure keeps $results.
+     *
+     * @param array<int,array<string,mixed>> $requestCandidates
+     * @param array<int,array<string,mixed>> $deferredEntries
+     * @param array<int,array<string,mixed>> $results
+     * @param array<string,float> $baseById
+     * @param array<string,mixed> $detail
+     * @return array{results:array<int,array<string,mixed>>,detail:array<string,mixed>}
+     */
+    function muginPublicSearchApplyJinaFinalRerank(
+        array $requestCandidates,
+        array $deferredEntries,
+        array $results,
+        int $topN,
+        string $userQuestion,
+        array $baseById,
+        float $matchPivot,
+        bool $bestMatchSort,
+        float $decisionWeight,
+        array $detail,
+        int $cacheTtl,
+        bool $noCache
+    ): array {
+        $jinaConfig = muginPublicSearchGetJinaRerankConfig();
+        $detail['mode'] = 'jina';
+        $detail['request']['model'] = $jinaConfig['model'];
+        $detail['request']['provider'] = 'jina';
+        unset($detail['request']['fallbackModel'], $detail['request']['reasoningEffort'], $detail['request']['maxOutputTokens']);
+        $documents = [];
+        foreach ($requestCandidates as $candidate) {
+            $documents[] = muginPublicSearchJinaDocumentText(
+                (string) ($candidate['title'] ?? ''),
+                (string) ($candidate['abstract'] ?? '')
+            );
+        }
+        $keptDocuments = muginPublicSearchTrimJinaDocumentsToBudget(
+            $userQuestion,
+            $documents,
+            (int) $jinaConfig['tokenBudget']
+        );
+        $keptCount = count($keptDocuments);
+        $trimmedCandidates = array_slice($requestCandidates, $keptCount);
+        $scoredCandidates = array_slice($requestCandidates, 0, $keptCount);
+        $detail['request']['candidateCount'] = $keptCount;
+        $detail['request']['trimmedCount'] = count($trimmedCandidates);
+        $detail['request']['topN'] = (int) $jinaConfig['topN'];
+        if ($keptCount < 2) {
+            return [
+                'results' => $results,
+                'detail' => array_merge($detail, ['skippedReason' => 'jina_token_budget']),
+            ];
+        }
+        $rerank = muginPublicSearchRequestJinaRerank(
+            $userQuestion,
+            $keptDocuments,
+            $cacheTtl > 0 && !$noCache,
+            $cacheTtl
+        );
+        $detail['request']['model'] = $rerank['model'] !== '' ? $rerank['model'] : $jinaConfig['model'];
+        if ($rerank['ok'] !== true) {
+            return [
+                'results' => $results,
+                'detail' => array_merge($detail, [
+                    'skippedReason' => $rerank['error'] !== '' ? $rerank['error'] : 'jina_error',
+                ]),
+            ];
+        }
+        $orderedRows = muginPublicSearchOrderCandidatesByJinaScores(
+            $scoredCandidates,
+            $rerank['scores'],
+            $baseById,
+            $bestMatchSort,
+            $decisionWeight
+        );
+        if ($orderedRows === null) {
+            return [
+                'results' => $results,
+                'detail' => array_merge($detail, ['skippedReason' => 'jina_scores_invalid']),
+            ];
+        }
+        $candidateMap = [];
+        foreach ($scoredCandidates as $candidate) {
+            $candidateMap[(string) $candidate['id']] = $candidate;
+        }
+        $reorderedTop = [];
+        $rankingCandidates = [];
+        foreach ($orderedRows as $index => $orderedRow) {
+            $orderedId = (string) $orderedRow['id'];
+            if (!isset($candidateMap[$orderedId])) {
+                return [
+                    'results' => $results,
+                    'detail' => array_merge($detail, ['skippedReason' => 'jina_scores_invalid']),
+                ];
+            }
+            $candidate = $candidateMap[$orderedId];
+            $entry = isset($candidate['entry']) && is_array($candidate['entry']) ? $candidate['entry'] : [];
+            $mapped = (float) $orderedRow['mapped'];
+            if ($bestMatchSort) {
+                $matchPercent = muginFinalRerankDecisionScorePercent($mapped);
+            } else {
+                $sortValue = (float) $orderedRow['sort'];
+                $matchPercent = ($matchPivot > 0 && $sortValue > 0)
+                    ? max(0, min(100, (int) round(100 * $sortValue / ($sortValue + $matchPivot))))
+                    : 0;
+            }
+            $ranking = isset($entry['ranking']) && is_array($entry['ranking']) ? $entry['ranking'] : [];
+            $ranking['llmScore'] = $mapped;
+            $ranking['llmScoreRaw'] = (float) $orderedRow['llmScoreRaw'];
+            $ranking['matchPercent'] = $matchPercent;
+            $entry['ranking'] = $ranking;
+            $reorderedTop[] = $entry;
+            $priorRank = (int) $orderedRow['prior'] + 1;
+            $rank = $index + 1;
+            $rankingCandidates[] = [
+                'rank' => $rank,
+                'title' => (string) ($candidate['title'] ?? ''),
+                'llmScore' => $mapped,
+                'llmScoreRaw' => (float) $orderedRow['llmScoreRaw'],
+                'matchPercent' => $matchPercent,
+                'priorRank' => $priorRank,
+                'moved' => $rank !== $priorRank,
+                'promoted' => false,
+                'combinedScore' => $candidate['combinedScore'] ?? null,
+                'retracted' => ($candidate['retracted'] ?? false) === true,
+                'pinned' => false,
+            ];
+        }
+        $trimmedEntries = [];
+        foreach ($trimmedCandidates as $trimmedCandidate) {
+            if (isset($trimmedCandidate['entry']) && is_array($trimmedCandidate['entry'])) {
+                $trimmedEntries[] = $trimmedCandidate['entry'];
+            }
+        }
+        $detail['applied'] = true;
+        $detail['model'] = $detail['request']['model'];
+        $detail['ranking']['candidates'] = $rankingCandidates;
+        $detail['ranking']['matchPivot'] = $matchPivot;
+        $detail['response'] = ['cached' => $rerank['cached'] === true];
+        return [
+            'results' => array_values(array_merge(
+                $reorderedTop,
+                $trimmedEntries,
+                $deferredEntries,
+                array_slice($results, $topN)
+            )),
+            'detail' => $detail,
+        ];
+    }
+}
+
 if (!function_exists('muginPublicSearchGetSemanticLlmCandidateId')) {
     /**
      * @param array<string,mixed> $entry
@@ -13407,6 +14647,9 @@ if (!function_exists('muginPublicSearchFinalRerankCandidateWindow')) {
     {
         $pageSize = max(1, $pageSize);
         $sortMethod = (string) ($request['sort']['method'] ?? 'relevance');
+        $jinaWindow = muginPublicSearchFinalRerankProvider() === 'jina'
+            ? (int) muginPublicSearchGetJinaRerankConfig()['topN']
+            : 0;
         if (muginPublicSearchIsBestMatchSort($sortMethod)) {
             if ($pageOffset !== 0 && empty($request['_bestMatchScoreWindow'])) {
                 return $pageSize;
@@ -13414,13 +14657,17 @@ if (!function_exists('muginPublicSearchFinalRerankCandidateWindow')) {
             if (!muginPublicSearchShouldApplySemanticLlmFinalRerank($request, [[], []])) {
                 return $pageSize;
             }
-            return max($pageSize, muginPublicSearchBestMatchWindowSize());
+            $window = $jinaWindow > 0 ? $jinaWindow : muginPublicSearchBestMatchWindowSize();
+            return max($pageSize, $window);
         }
         if ($pageOffset !== 0) {
             return $pageSize;
         }
         if (!muginPublicSearchShouldApplySemanticLlmFinalRerank($request, [[], []])) {
             return $pageSize;
+        }
+        if ($jinaWindow > 0) {
+            return max($pageSize, $jinaWindow);
         }
         $topN = (int) (muginPublicSearchGetSemanticLlmConfig()['topN'] ?? $pageSize);
         return max($pageSize, $topN);
@@ -13766,6 +15013,9 @@ if (!function_exists('muginPublicSearchMaybeApplySemanticLlmFinalRerank')) {
         if (muginPublicSearchIsBestMatchSort((string) ($request['sort']['method'] ?? ''))) {
             $topN = min(muginPublicSearchBestMatchWindowSize(), count($results));
         }
+        if (muginPublicSearchFinalRerankProvider() === 'jina') {
+            $topN = min((int) muginPublicSearchGetJinaRerankConfig()['topN'], count($results));
+        }
         $topResults = array_slice($results, 0, $topN);
         $pmidsToHydrate = [];
         foreach ($topResults as $entry) {
@@ -13942,6 +15192,22 @@ if (!function_exists('muginPublicSearchMaybeApplySemanticLlmFinalRerank')) {
         $referenceScore = $pivotScore * muginFinalRerankDecisionBoostFactor(7.5, 1.0, $decisionWeight);
         $matchPivot = $referenceScore * 0.10 / 0.90;
         $bestMatchSort = muginPublicSearchIsBestMatchSort((string) ($request['sort']['method'] ?? ''));
+        if (muginPublicSearchFinalRerankProvider() === 'jina') {
+            return muginPublicSearchApplyJinaFinalRerank(
+                $requestCandidates,
+                $deferredEntries,
+                $results,
+                $topN,
+                $userQuestion,
+                $baseById,
+                $matchPivot,
+                $bestMatchSort,
+                $decisionWeight,
+                $detail,
+                (int) ($config['cacheTtlSeconds'] ?? 0),
+                ($request['responseOptions']['noCache'] ?? false) === true
+            );
+        }
         $applyRawScores = static function (array $rawById, array $confidenceById = [], array $scoreExactById = []) use (
             $requestCandidates,
             $deferredEntries,
@@ -15403,7 +16669,7 @@ if (!function_exists('muginPublicSearchRunSearch')) {
             ? MUGIN_TOPIC_SIGNAL_VERSION
             : '2026-08-11';
         if (muginPublicSearchIsBestMatchSort((string) ($requestForCacheKey['sort']['method'] ?? ''))) {
-            $requestForCacheKey['_bestMatchPercentScale'] = 3;
+            $requestForCacheKey['_bestMatchPercentScale'] = 4;
         }
         if (($requestForCacheKey['reuseResultSet'] ?? false) === true) {
             $requestForCacheKey['_storedMatchPercent'] = 1;
@@ -16378,7 +17644,10 @@ if (!function_exists('muginPublicSearchRunSearch')) {
                 muginPublicSearchFinalRerankCandidateWindow($request, $pageSize, $pageOffset)
             );
         if (muginPublicSearchIsBestMatchSort($sortMethod) && !$bestMatchOrderApplied) {
-            $refsToHydrate = array_slice($resultRefs, 0, muginPublicSearchBestMatchWindowSize());
+            $bestMatchWindow = muginPublicSearchFinalRerankProvider() === 'jina'
+                ? (int) muginPublicSearchGetJinaRerankConfig()['topN']
+                : muginPublicSearchBestMatchWindowSize();
+            $refsToHydrate = array_slice($resultRefs, 0, $bestMatchWindow);
             $request['_bestMatchScoreWindow'] = true;
         }
 

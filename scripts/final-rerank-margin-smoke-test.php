@@ -292,12 +292,13 @@ $exactOrder = muginFinalRerankOrderByDecisionScore(
     ['a' => 6.75, 'b' => 7.29, 'c' => 7.2, 'd' => 7.38]
 );
 assertTrue($exactOrder === ['d', 'b', 'c', 'a'], 'best match puts the highest returned score first');
-assertTrue(muginFinalRerankDecisionScorePercent(7.38) === 82, 'returned score 7.38 is 82 percent');
-assertTrue(muginFinalRerankDecisionScorePercent(6.75) === 75, 'returned score 6.75 is 75 percent');
-assertTrue(muginFinalRerankDecisionScorePercent(9) === 100, 'best match score 9 is 100 percent');
-assertTrue(muginFinalRerankDecisionScorePercent(8) === 89, 'best match score 8 is 89 percent');
-assertTrue(muginFinalRerankDecisionScorePercent(5.31) === 59, 'best match uses the returned score 5.31 as 59 percent');
-assertTrue(muginFinalRerankDecisionScorePercent(6) === 67, 'best match score 6 is 67 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(7.5) === 90, 'a strong best match score of 7.5 is 90 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(7.38) === 90, 'returned score 7.38 is 90 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(6.75) === 89, 'returned score 6.75 is 89 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(9) === 92, 'best match score 9 approaches 100 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(8) === 91, 'best match score 8 is 91 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(5.31) === 86, 'best match uses the returned score 5.31 as 86 percent');
+assertTrue(muginFinalRerankDecisionScorePercent(6) === 88, 'best match score 6 is 88 percent');
 assertTrue(muginFinalRerankDecisionScorePercent(0) === 0, 'best match score 0 is 0 percent');
 assertTrue(muginFinalRerankBestMatchDisplayScore(8.4, false) === 6.0, 'an empty abstract caps the returned score at 6');
 assertTrue(muginFinalRerankBestMatchDisplayScore(5.31, true) === 5.31, 'a returned score with an abstract is kept');

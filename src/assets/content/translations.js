@@ -809,8 +809,8 @@ export const messages = {
     en: "The results are sorted by date if you chose date sorting. In the details you see 'sortMethod' (the sort method), 'inputCount' (count before sorting) and 'outputCount' (count after).",
   },
   semanticSearchProcessDetailExplanationFinalRerank: {
-    dk: "Artiklerne står i samme rækkefølge som resultatlisten. 'rank' er pladsen der. Ved relevans er 'matchPercent' en mættet procent af den score, listen sorteres på. En artikel på plads 1 i den stærkeste kilde, med den stærkeste enkeltbonus og en decisions-score på 7,5, får 90. Højere scorer nærmer sig 100. Ved bedste match er 'matchPercent' modellens præcise score omregnet, så 9 er 100 og 5,31 er 59. 'llmScore' er modellens afrundede score, og 'confidence' er dens sikkerhed. 'priorRank' er den gamle plads, og 'moved' siger, om den flyttede sig. 'llmScoreRaw' vises kun, når et tomt abstract har sænket scoren.",
-    en: "The articles are in the same order as the result list. 'rank' is the place there. For relevance, 'matchPercent' is a saturated percent of the score the list is sorted by. An article at rank 1 in the strongest source, with the strongest single bonus and a decisions score of 7.5, is 90. Higher scores approach 100. For best match, 'matchPercent' is the model's exact score converted so that 9 is 100 and 5.31 is 59. 'llmScore' is the model's rounded score, and 'confidence' is its certainty. 'priorRank' is the previous place, and 'moved' says whether it moved. 'llmScoreRaw' appears only when an empty abstract lowered the score.",
+    dk: "Artiklerne står i samme rækkefølge som resultatlisten. 'rank' er pladsen der. Ved relevans er 'matchPercent' en mættet procent af den score, listen sorteres på. En artikel på plads 1 i den stærkeste kilde, med den stærkeste enkeltbonus og en decisions-score på 7,5, får 90. Højere scorer nærmer sig 100. Ved bedste match er 'matchPercent' modellens præcise score på samme kurve som relevans: 7,5 er 90, og højere scorer nærmer sig 100. 'llmScore' er modellens afrundede score, og 'confidence' er dens sikkerhed. 'priorRank' er den gamle plads, og 'moved' siger, om den flyttede sig. 'llmScoreRaw' vises kun, når et tomt abstract har sænket scoren.",
+    en: "The articles are in the same order as the result list. 'rank' is the place there. For relevance, 'matchPercent' is a saturated percent of the score the list is sorted by. An article at rank 1 in the strongest source, with the strongest single bonus and a decisions score of 7.5, is 90. Higher scores approach 100. For best match, 'matchPercent' is the model's exact score on the same curve as relevance: 7.5 is 90, and higher scores approach 100. 'llmScore' is the model's rounded score, and 'confidence' is its certainty. 'priorRank' is the previous place, and 'moved' says whether it moved. 'llmScoreRaw' appears only when an empty abstract lowered the score.",
   },
   semanticSearchProcessDetailExplanationFinalizeSelected: {
     dk: "Det sikres, at artikler du allerede havde markeret, bevares i resultatlisten. I detaljerne ser du 'preselectedCount' (antal forhåndsmarkerede) og 'selectedCount' (antal markerede i alt).",
@@ -1577,8 +1577,8 @@ export const messages = {
     en: "The article's overall relevance. 90% is a strong match: rank 1 in the strongest database, the strongest single bonus, and a model score of 7.5 with full confidence. Higher numbers approach 100.",
   },
   matchPercentTooltipBestMatch: {
-    dk: "Modellens præcise score for, hvor direkte artiklen svarer på søgningen. 9 er 100 %, og 0 er 0 %.",
-    en: "The model's exact score for how directly the article answers the search. 9 is 100%, and 0 is 0%.",
+    dk: "Modellens score for, hvor direkte artiklen svarer på søgningen. 90 % er en stærk træffer, svarende til scoren 7,5. Højere scorer nærmer sig 100.",
+    en: "The model's score for how directly the article answers the search. 90% is a strong match, the same as a score of 7.5. Higher scores approach 100.",
   },
   hoverSearchString: {
     dk: "Redigér søgestrengen. Klik Søg for at køre søgningen med den redigerede streng.",

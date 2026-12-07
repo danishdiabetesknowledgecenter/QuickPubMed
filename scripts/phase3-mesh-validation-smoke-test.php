@@ -22,6 +22,11 @@ function assertTrue(bool $condition, string $message): void
 // 1. extractMeshTerms
 $terms = muginSemanticQualityExtractMeshTerms('"Diabetes Mellitus, Type 2"[mh] AND insulin[tiab]');
 assertTrue(count($terms) === 1 && $terms[0]['term'] === 'Diabetes Mellitus, Type 2', 'extractMeshTerms finds quoted [mh] term');
+$slashed = muginSemanticQualityExtractMeshTerms('Diabetes Mellitus/prevention and control[mh]');
+assertTrue(
+    count($slashed) === 1 && $slashed[0]['term'] === 'Diabetes Mellitus/prevention and control',
+    'extractMeshTerms finds an unquoted [mh] term that contains a slash'
+);
 
 // 2. quoteMeshTerms: unquoted [mh] term gets quoted.
 assertTrue(
@@ -108,6 +113,31 @@ assertTrue(
     'lowercaseNonMeshTerms preserves [mh]/[au] casing and lowercases [tiab]'
 );
 
+require_once __DIR__ . '/../backend/app/public-search-lib.php';
+
+$split = muginPublicSearchSplitMeshHeading('Diabetes Mellitus/prevention and control');
+assertTrue($split['descriptor'] === 'Diabetes Mellitus', 'splitMeshHeading keeps the descriptor before the first slash');
+assertTrue(
+    $split['qualifiers'] === ['prevention and control'],
+    'splitMeshHeading keeps the qualifier after the slash'
+);
+assertTrue(
+    muginPublicSearchOfficialMeshQualifier('prevention and control') === 'Prevention & Control',
+    'officialMeshQualifier accepts the "and" spelling of prevention and control'
+);
+assertTrue(
+    muginPublicSearchOfficialMeshQualifier('Prevention & Control') === 'Prevention & Control',
+    'officialMeshQualifier accepts the official ampersand spelling'
+);
+assertTrue(
+    muginPublicSearchOfficialMeshQualifier('PC') === null,
+    'officialMeshQualifier rejects a MeSH qualifier abbreviation'
+);
+assertTrue(
+    muginPublicSearchOfficialMeshQualifier('not a real subheading') === null,
+    'officialMeshQualifier rejects an unknown qualifier'
+);
+
 $configPath = __DIR__ . '/../backend/config/config.php';
 $skipLive = getenv('MUGIN_SKIP_LIVE_SMOKES') === '1' || !is_file($configPath);
 if ($skipLive) {
@@ -139,6 +169,35 @@ $hallucinatedCanonicalized = muginPublicSearchCanonicalizeAllMeshTermsWithNlm('"
 assertTrue(
     strpos($hallucinatedCanonicalized, '[tiab]') !== false && strpos($hallucinatedCanonicalized, '[mh]') === false,
     'Live NLM canonicalization downgrades a hallucinated/invalid [mh] term to [tiab]'
+);
+
+$entryTermCanonicalized = muginPublicSearchCanonicalizeAllMeshTermsWithNlm('"heart attack"[mh]');
+assertTrue(
+    stripos($entryTermCanonicalized, '"Myocardial Infarction"[mh]') !== false
+        && stripos($entryTermCanonicalized, '[tiab]') === false,
+    'Live NLM canonicalization maps the entry term heart attack to Myocardial Infarction [mh]'
+);
+
+$supplementalCanonicalized = muginPublicSearchCanonicalizeAllMeshTermsWithNlm('"MK-3475"[mh]');
+assertTrue(
+    stripos($supplementalCanonicalized, '[tiab]') !== false && stripos($supplementalCanonicalized, '[mh]') === false,
+    'Live NLM canonicalization downgrades a supplementary-concept entry term to [tiab]'
+);
+
+$qualifiedCanonicalized = muginPublicSearchCanonicalizeAllMeshTermsWithNlm('"Diabetes Mellitus/prevention and control"[mh]');
+assertTrue(
+    stripos($qualifiedCanonicalized, '[mh]') !== false
+        && stripos($qualifiedCanonicalized, 'Diabetes Mellitus') !== false
+        && stripos($qualifiedCanonicalized, 'prevention') !== false
+        && stripos($qualifiedCanonicalized, '[tiab]') === false,
+    'Live NLM canonicalization keeps Diabetes Mellitus [mh] with the official prevention qualifier'
+);
+
+$fakeQualifierCanonicalized = muginPublicSearchCanonicalizeAllMeshTermsWithNlm('"Diabetes Mellitus/not a real subheading"[mh]');
+assertTrue(
+    stripos($fakeQualifierCanonicalized, '"Diabetes Mellitus"[mh]') !== false
+        && stripos($fakeQualifierCanonicalized, 'not a real') === false,
+    'Live NLM canonicalization drops an unknown qualifier and keeps the descriptor [mh]'
 );
 
 echo "\nAll Phase 3 MeSH-validation smoke tests passed.\n";

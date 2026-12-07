@@ -1255,7 +1255,7 @@ if (!function_exists('muginSemanticQualityExtractMeshTerms')) {
             return [];
         }
         $results = [];
-        if (preg_match_all('/(?:"([^"]+)"|([a-zA-Z][a-zA-Z0-9 ,\-]+?))\[mh\]/i', $searchString, $matches, PREG_SET_ORDER) === false) {
+        if (preg_match_all('/(?:"([^"]+)"|([a-zA-Z][a-zA-Z0-9 ,\/\-]+?))\[mh\]/i', $searchString, $matches, PREG_SET_ORDER) === false) {
             return [];
         }
         foreach ($matches as $match) {

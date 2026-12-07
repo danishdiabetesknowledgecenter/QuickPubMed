@@ -2744,15 +2744,18 @@ function muginFinalRerankOrderByDecisionScore(
 }
 
 /**
- * Best match shows the returned 0-9 decisions score as a percent. 9 is 100.
- * The value is the model's exact score, such as 5.31, not the rounded step.
+ * Best match shows the returned 0-9 score on the same curve as relevance.
+ * A strong answer of 7.5 is 90%. Higher scores approach 100. The value is
+ * the model's exact score, such as 5.31, not the rounded step.
  */
 function muginFinalRerankDecisionScorePercent(float $score): int
 {
     if ($score <= 0) {
         return 0;
     }
-    return (int) round(100 * min($score, 9.0) / 9.0);
+    $score = min($score, 9.0);
+    $pivot = 7.5 * 0.10 / 0.90;
+    return (int) round(100 * $score / ($score + $pivot));
 }
 
 /**

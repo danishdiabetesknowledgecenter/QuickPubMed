@@ -98,6 +98,19 @@ if (function_exists('muginGetOpenAiTaskSettings')) {
     $semanticLlmRerankConfig['model'] = (string) ($finalRerankTask['model'] ?? '');
     $semanticLlmRerankConfig['reasoningEffort'] = (string) ($finalRerankTask['reasoningEffort'] ?? 'none');
 }
+$finalRerankProvider = strtolower(trim((string) ($semanticLlmRerankConfig['provider'] ?? 'llm')));
+$semanticLlmRerankConfig['provider'] = $finalRerankProvider === 'jina' ? 'jina' : 'llm';
+if ($semanticLlmRerankConfig['provider'] === 'jina') {
+    $jinaRerankConfig = defined('MUGIN_JINA_RERANK_CONFIG') && is_array(MUGIN_JINA_RERANK_CONFIG)
+        ? MUGIN_JINA_RERANK_CONFIG
+        : [];
+    $jinaTopN = is_numeric($jinaRerankConfig['topN'] ?? null) ? (int) $jinaRerankConfig['topN'] : 100;
+    $semanticLlmRerankConfig['topN'] = max(2, min(200, $jinaTopN));
+    $jinaModel = trim((string) ($jinaRerankConfig['model'] ?? 'jina-reranker-v3.5'));
+    if ($jinaModel !== '') {
+        $semanticLlmRerankConfig['model'] = $jinaModel;
+    }
+}
 $openAlexBatchLookupConcurrency = defined('MUGIN_OPENALEX_BATCH_LOOKUP_CONCURRENCY')
     ? max(1, min(5, (int) MUGIN_OPENALEX_BATCH_LOOKUP_CONCURRENCY))
     : 2;

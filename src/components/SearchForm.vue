@@ -6428,6 +6428,8 @@
             .toLowerCase() === "false"
         );
         const topN = Number(rawConfig.topN);
+        const provider = String(rawConfig.provider || "llm").trim().toLowerCase() === "jina" ? "jina" : "llm";
+        const topCap = provider === "jina" ? 200 : 25;
         const maxOutputTokens = Number(rawConfig.maxOutputTokens);
         const taskRerank =
           runtimeConfig?.openAiTaskModels?.finalRerank &&
@@ -6441,13 +6443,14 @@
           .toLowerCase();
         return {
           enabled,
+          provider,
           model: String(rawConfig.model || taskRerank.model || "").trim(),
           reasoningEffort: SEMANTIC_LLM_RERANK_ALLOWED_EFFORTS.includes(reasoningEffort)
             ? reasoningEffort
             : "none",
           topN:
             Number.isFinite(topN) && topN > 1
-              ? Math.min(25, Math.floor(topN))
+              ? Math.min(topCap, Math.floor(topN))
               : DEFAULT_SEMANTIC_LLM_RERANK_CONFIG.topN,
           maxOutputTokens:
             Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
@@ -6688,6 +6691,7 @@
             pushPublicationType(entry?.publicationTypes);
             pushPublicationType(qualitySignals.pubTypes);
 
+            const combinedScore = Number(entry?.ranking?.combinedScore ?? entry?.combinedScore);
             requestCandidates.push({
               // Use a short positional id for the model round-trip. Small models
               // often drop the "pmid:"/"doi:" prefix or mangle
@@ -6696,6 +6700,7 @@
               // real entry, and candidateId is still used to gate usable entries.
               id: String(requestCandidates.length + 1),
               title,
+              ...(Number.isFinite(combinedScore) ? { combinedScore } : {}),
               abstract: abstractText,
               publicationDate: String(entry?.publicationDate || entry?.pubDate || entry?.pubdate || entry?.year || "").trim(),
               source: String(entry?.originSource || "").trim(),
@@ -6722,6 +6727,7 @@
             retrievalQuery: retrievalQuery || userQuestion,
             hardFilterQuery: this.getSemanticHardFilterValidationQuery(),
             resultFocus: this.getSemanticLlmRerankProfileContext(),
+            sortMethod: String(this.sort?.method || "relevance"),
             model: config.model,
             reasoningEffort: config.reasoningEffort,
             maxOutputTokens: config.maxOutputTokens,

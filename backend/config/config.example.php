@@ -718,6 +718,8 @@ define('MUGIN_SEMANTIC_RESCUE_CONFIG', [
 // semantic searches; set 'enabled' => false to disable explicitly.
 define('MUGIN_SEMANTIC_LLM_RERANK_CONFIG', [
     'enabled' => true,
+    // llm keeps the Requesty/OpenAI final rerank. jina sends the window to Jina.
+    'provider' => 'llm', // llm | jina
     'topN' => 25,
     'chatTopN' => 25,
     'decisionsTopN' => 25,
@@ -729,6 +731,16 @@ define('MUGIN_SEMANTIC_LLM_RERANK_CONFIG', [
     // Cache LLM permutations by request payload so UnifiedSearch and the public
     // API reuse the same order for identical candidate sets (0 disables cache).
     'cacheTtlSeconds' => 1800,
+]);
+
+// ============ Jina final rerank ============
+// Used only when MUGIN_SEMANTIC_LLM_RERANK_CONFIG provider is jina.
+// The key stays server-side. topN is the candidate window for both relevance
+// and best_match (2-200). A token estimate still drops the lowest-ranked tail.
+define('JINA_API_KEY', '');
+define('MUGIN_JINA_RERANK_CONFIG', [
+    'model' => 'jina-reranker-v3.5',
+    'topN' => 100,
 ]);
 
 // ============ Telemetry Configuration ============
@@ -794,9 +806,11 @@ define('MUGIN_MESH_VALIDATION_OBSERVE_ONLY', false);
 
 // PubMed free-text clause check against the first results.
 // maxIterations 0 turns the check off and keeps the current string flow.
-// Each iteration fetches sampleSize PubMed hits and may revise the clause once.
+// 2 is the finished string plus at most one revised probe. The last probe
+// can accept that revision, and its own revisedQuery is not applied.
+// Each probe fetches sampleSize PubMed hits.
 define('MUGIN_PUBMED_QUERY_REFINEMENT', [
-    'maxIterations' => 3,
+    'maxIterations' => 2,
     'sampleSize' => 10,
 ]);
 

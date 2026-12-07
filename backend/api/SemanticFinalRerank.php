@@ -97,6 +97,9 @@ foreach ($rawCandidates as $rawCandidate) {
                 && ($rawCandidate['qualitySignals']['isRetracted'] ?? null) === true
             ),
     ];
+    if (isset($rawCandidate['combinedScore']) && is_numeric($rawCandidate['combinedScore']) && !is_bool($rawCandidate['combinedScore'])) {
+        $candidate['combinedScore'] = (float) $rawCandidate['combinedScore'];
+    }
 
     // Optional capped topics — additive topical evidence; missing topics is fine.
     if (isset($rawCandidate['topics']) && is_array($rawCandidate['topics'])) {
@@ -135,6 +138,83 @@ if ($userQuestion === '' || count($candidates) < 2) {
             $candidates
         )),
         'skipped' => true,
+    ]);
+}
+
+if (muginPublicSearchFinalRerankProvider() === 'jina') {
+    $originalIds = array_values(array_map(
+        static function (array $candidate): string {
+            return $candidate['id'];
+        },
+        $candidates
+    ));
+    $jinaConfig = muginPublicSearchGetJinaRerankConfig();
+    $llmConfig = muginPublicSearchGetSemanticLlmConfig();
+    $window = array_slice($candidates, 0, (int) $jinaConfig['topN']);
+    $overflow = array_slice($candidates, (int) $jinaConfig['topN']);
+    $documents = [];
+    foreach ($window as $candidate) {
+        $documents[] = muginPublicSearchJinaDocumentText(
+            (string) ($candidate['title'] ?? ''),
+            (string) ($candidate['abstract'] ?? '')
+        );
+    }
+    $keptDocuments = muginPublicSearchTrimJinaDocumentsToBudget(
+        $userQuestion,
+        $documents,
+        (int) $jinaConfig['tokenBudget']
+    );
+    $keptCount = count($keptDocuments);
+    $scoredCandidates = array_slice($window, 0, $keptCount);
+    $trimmedCandidates = array_slice($window, $keptCount);
+    $keepLocalOrder = static function () use ($originalIds): void {
+        muginSemanticRerankRespond(200, [
+            'orderedIds' => $originalIds,
+            'skipped' => true,
+        ]);
+    };
+    if ($keptCount < 2) {
+        $keepLocalOrder();
+    }
+    $cacheTtl = (int) ($llmConfig['cacheTtlSeconds'] ?? 0);
+    $rerank = muginPublicSearchRequestJinaRerank($userQuestion, $keptDocuments, $cacheTtl > 0, $cacheTtl);
+    if ($rerank['ok'] !== true) {
+        $keepLocalOrder();
+    }
+    $baseById = [];
+    foreach ($scoredCandidates as $candidate) {
+        $combined = $candidate['combinedScore'] ?? null;
+        $baseById[(string) $candidate['id']] = is_numeric($combined) && (float) $combined > 0
+            ? (float) $combined
+            : 0.0;
+    }
+    $bestMatch = muginSemanticRerankNormalizeString($input['sortMethod'] ?? '') === 'best_match';
+    $orderedRows = muginPublicSearchOrderCandidatesByJinaScores(
+        $scoredCandidates,
+        $rerank['scores'],
+        $baseById,
+        $bestMatch,
+        (float) ($llmConfig['decisionScoreWeight'] ?? 0.7)
+    );
+    if ($orderedRows === null) {
+        $keepLocalOrder();
+    }
+    $orderedIds = [];
+    $scores = [];
+    foreach ($orderedRows as $row) {
+        $orderedIds[] = (string) $row['id'];
+        $scores[] = [
+            'id' => (string) $row['id'],
+            'relevance' => (float) $row['mapped'],
+        ];
+    }
+    foreach (array_merge($trimmedCandidates, $overflow) as $candidate) {
+        $orderedIds[] = (string) $candidate['id'];
+    }
+    muginSemanticRerankRespond(200, [
+        'orderedIds' => $orderedIds,
+        'scores' => $scores,
+        'model' => $rerank['model'] !== '' ? $rerank['model'] : $jinaConfig['model'],
     ]);
 }
 
