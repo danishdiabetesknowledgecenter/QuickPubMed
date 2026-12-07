@@ -6042,7 +6042,7 @@ if (!function_exists('muginPublicSearchBuildPubMedTranslationPromptInput')) {
      * @param string $originalQuery
      * @param ?array<string,mixed> $llmSemanticIntent
      * @param array<string,mixed> $hardFilters
-     * @param array<string,mixed> $intentContext Optional intentContext (see muginPublicSearchNormalizePostRequest()) - selectedTopicIds/selectedLimitIds feed structuredAiIntent.selectedTopics/selectedLimits.
+     * @param array<string,mixed> $intentContext Optional intentContext (see muginPublicSearchNormalizePostRequest()). selectedTopicIds feed structuredAiIntent.selectedTopics. Limits stay out of the prompt and are applied beside the topic.
      * @return string
      */
     function muginPublicSearchBuildPubMedTranslationPromptInput(string $originalQuery, ?array $llmSemanticIntent, array $hardFilters = [], array $intentContext = []): string

@@ -4800,10 +4800,8 @@
             meta.conceptCoverage && typeof meta.conceptCoverage === "object"
               ? meta.conceptCoverage
               : {},
-          hardFilterHints:
-            llmIntent?.hardFilterHints && typeof llmIntent.hardFilterHints === "object"
-              ? llmIntent.hardFilterHints
-              : {},
+          // Limits stay out of the topic string. They are applied beside it.
+          hardFilterHints: {},
           softFilterHints: Array.isArray(llmIntent.softFilterHints)
             ? llmIntent.softFilterHints
             : [],
@@ -4811,16 +4809,11 @@
             llmIntent?.sourceSpecificHints && typeof llmIntent.sourceSpecificHints === "object"
               ? llmIntent.sourceSpecificHints
               : {},
-          canonicalHardFilters:
-            semanticIntentPayload?.hardFilters && typeof semanticIntentPayload.hardFilters === "object"
-              ? semanticIntentPayload.hardFilters
-              : {},
+          canonicalHardFilters: {},
           selectedTopics: Array.isArray(semanticIntentPayload.selectedTopics)
             ? semanticIntentPayload.selectedTopics
             : [],
-          selectedLimits: Array.isArray(semanticIntentPayload.selectedLimits)
-            ? semanticIntentPayload.selectedLimits
-            : [],
+          selectedLimits: [],
         };
         const hasStructuredContext = Object.values(structuredAiIntent).some((value) => {
           if (Array.isArray(value)) return value.length > 0;

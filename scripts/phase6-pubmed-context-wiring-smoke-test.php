@@ -1,9 +1,9 @@
 <?php
 /**
- * Phase 6 fix verification #2: confirms muginPublicSearchBuildPubMedTranslationPromptInput()
- * matches buildPubMedTranslationPromptInput() in DropdownWrapper.vue - plain
- * text when no semantic-intent context exists, JSON-wrapped with
- * structuredAiIntent when it does.
+ * Phase 6: muginPublicSearchBuildPubMedTranslationPromptInput() returns plain
+ * text when there is no semantic-intent context, and JSON with
+ * structuredAiIntent when there is. Search limits stay out of that prompt;
+ * they are applied beside the topic string.
  *
  * Run: php scripts/phase6-pubmed-context-wiring-smoke-test.php
  */
@@ -61,10 +61,29 @@ assertTrue(
     'potentialIssues in semantic-intent meta stay out of the PubMed JSON input'
 );
 
-// 3. hardFilters passed through as canonicalHardFilters when present.
+// 3. Limits stay out of the translation prompt. They are applied beside the topic.
 $withHardFilters = muginPublicSearchBuildPubMedTranslationPromptInput('diabetes', null, ['publicationYear' => '2020-2024']);
-$decodedHf = json_decode($withHardFilters, true);
-assertTrue(is_array($decodedHf), 'hardFilters alone (no semantic intent) still triggers structured JSON context');
-assertTrue($decodedHf['structuredAiIntent']['canonicalHardFilters']['publicationYear'] === '2020-2024', 'canonicalHardFilters carries through the resolved hardFilters');
+assertTrue($withHardFilters === 'diabetes', 'hardFilters alone stay out of the PubMed prompt and leave the query as plain text');
+
+$withLimits = muginPublicSearchBuildPubMedTranslationPromptInput(
+    'diabetes behandling',
+    $semanticIntent,
+    ['publicationYear' => '2020-2024'],
+    ['selectedTopicIds' => ['type-2'], 'selectedLimitIds' => ['humans']]
+);
+$decodedLimits = json_decode($withLimits, true);
+assertTrue(is_array($decodedLimits), 'semantic intent still produces JSON when limits are also present');
+assertTrue(
+    ($decodedLimits['structuredAiIntent']['selectedTopics'] ?? null) === ['type-2'],
+    'selected topics still reach the PubMed prompt'
+);
+assertTrue(
+    ($decodedLimits['structuredAiIntent']['selectedLimits'] ?? null) === [],
+    'selected limits stay out of the PubMed prompt'
+);
+assertTrue(
+    ($decodedLimits['structuredAiIntent']['canonicalHardFilters'] ?? null) === [],
+    'hard filters stay out of the PubMed prompt'
+);
 
 echo "\nAll Phase 6 PubMed-context-wiring smoke tests passed.\n";
